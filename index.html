@@ -4,87 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fluent English Practice</title>
-<meta name="claude:search" content="An English practice app for upper-intermediate learners who speak Indonesian. It has conversation role-play with corrections, advanced grammar lessons with quizzes, spaced-repetition vocabulary cards for idioms and phrasal verbs, English-Indonesian translation drills and reading passages with tap-to-translate words. Bold red header band, white cards, tabbed layout like a language-learning app.">
+<meta name="claude:search" content="An English practice app for upper-intermediate Indonesian speakers with a 90-day study plan, conversation role-play with corrections, advanced grammar lessons with quizzes, spaced-repetition vocabulary cards, translation drills and reading passages with tap-to-translate words. Sunny yellow header with speech-bubble illustration, orange buttons, soft white cards and pill tabs, like a cheerful language-learning app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm coach, direct, a little playful; Indonesian guidance, English practice.
-   IDEA: a well-used phrasebook with a red cover: tabs for each skill, cards you flip and mark.
-   PICTURE: the working tool itself: chat, flashcard, quiz and text sit at the top of each tab.
-   COLOUR and TYPE: phrasebook red #d62839 band, white pages, ink black, teal #0b7f86 for "correct". Archivo 800 titles, Atkinson Hyperlegible body.
-   LAYOUT: red band with title + stats + tabs; one centred column (max 860px) per tab; stacks on phones. */
+/* VOICE: cheerful coach, warm and tidy; Indonesian guidance, English practice.
+   IDEA: a sunny study desk in the morning: a notebook page with sticky tabs and speech bubbles.
+   PICTURE: two speech bubbles (English and Indonesian) rising with a sun in the header; the tool itself below.
+   COLOUR and TYPE: sunflower #ffd23f band, tangerine #ec6a12 for action, teal #0e9f86 for correct, white cards on warm paper. Plus Jakarta Sans 800/500.
+   LAYOUT: sunny header with title, stats pills and illustration; sticky pill tabs; one centred column of soft cards (max 880px). */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#121317);--ink:light-dark(#15161a,#f1f1f4);--mute:light-dark(#5c5f6a,#a7aab5);
---card:light-dark(#f4f4f6,#1c1d23);--line:light-dark(#e2e2e8,#2c2e36);
---red:light-dark(#d62839,#b91f30);--redsoft:light-dark(#fde8ea,#3a1a1f);
---ok:light-dark(#0b7f86,#3fc3cb);--oksoft:light-dark(#e1f4f5,#123236);
---warn:light-dark(#a35a00,#f0b25a);--warnsoft:light-dark(#fff1dc,#3a2a12)}
+--bg:light-dark(#fffaf1,#15161b);--ink:light-dark(#1e2230,#f4f1ea);--mute:light-dark(#696d79,#a9acb6);
+--card:light-dark(#ffffff,#1f2129);--soft:light-dark(#fff3df,#262833);--line:light-dark(#efe4cf,#30323c);
+--sun:light-dark(#ffd23f,#3a3220);--brand:light-dark(#e2600c,#ff8c42);--brandsoft:light-dark(#ffe9d6,#3a2618);
+--ok:light-dark(#0b8f78,#3fd0b4);--oksoft:light-dark(#dcf5ee,#133630);
+--bad:light-dark(#c2410c,#ff9a66);--badsoft:light-dark(#fff0e6,#3a2219);
+--warn:light-dark(#9a6400,#f3c04f);--warnsoft:light-dark(#fff6d8,#352d14);
+--shadow:light-dark(0 1px 2px rgba(80,60,20,.06),0 0 0 transparent);--shadow2:light-dark(0 10px 30px -12px rgba(120,80,10,.25),0 0 0 transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
-h1{font-size:clamp(30px,5vw,46px);font-weight:800}h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}h3{font-size:19px;font-weight:700}
-header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0}
-.top{max-width:860px;margin:auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
-.top p{margin:0;opacity:.9}
-.stats{display:flex;gap:18px}.stats div{text-align:right}.stats b{display:block;font:800 28px/1 Archivo,sans-serif}.stats span{font-size:13px;opacity:.85}
-nav{max-width:860px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;font-size:15px;min-height:44px}
-nav a[aria-current]{background:var(--bg);color:var(--ink)}
-main{max-width:860px;margin:auto;padding:26px max(4vw,16px) 70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .45em;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5.5vw,48px);font-weight:800}h2{font-size:clamp(23px,3.4vw,30px);font-weight:800}h3{font-size:18px;font-weight:700}
+header{background:var(--sun);color:light-dark(#1e2230,#f4f1ea);padding:28px max(5vw,16px) 30px;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
+.top{max-width:880px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}
+.top p{margin:0 0 14px;max-width:34em;opacity:.85}
+.hero{width:100%;height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stats div{background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.07));border-radius:999px;padding:6px 14px 6px 8px;display:flex;align-items:center;gap:8px;font-size:14px}
+.stats b{font-weight:800;font-size:17px;background:var(--card);border-radius:999px;min-width:32px;height:32px;display:grid;place-items:center;padding:0 8px;color:var(--brand)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:12px max(4vw,12px)}
+nav div{max-width:880px;margin:auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--card);border-radius:999px;padding:5px;box-shadow:var(--shadow),var(--shadow2)}
+nav div::-webkit-scrollbar{display:none}
+html{scroll-padding-top:84px}
+nav a{flex:1 0 auto;text-align:center;color:var(--mute);text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14.5px;min-height:42px;transition:background .2s,color .2s}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+main{max-width:880px;margin:auto;padding:16px max(4vw,16px) 80px}
 section[hidden]{display:none}
-.lead{color:var(--mute);margin:0 0 18px}
-.card{background:var(--card);border-radius:16px;padding:18px 20px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
-button,.btn{font:700 15px Archivo,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--red);border-color:var(--red);color:#fff}
-button.ghost{border-color:var(--line)}
+.lead{color:var(--mute);margin:0 0 18px;max-width:40em}
+.card{background:var(--card);border-radius:22px;padding:20px 22px;margin:0 0 14px;box-shadow:var(--shadow),var(--shadow2);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+button,.btn{font:700 15px "Plus Jakarta Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+button:hover:not(:disabled){border-color:var(--brand)}
+button:active:not(:disabled){transform:scale(.98)}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 16px -8px var(--brand)}
+button.pri:hover:not(:disabled){filter:brightness(1.06)}
+button.ghost{background:var(--card)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{border:2px solid var(--line);background:var(--bg);font-weight:700;border-radius:999px;padding:8px 14px;min-height:40px}
-.chip[aria-pressed=true]{border-color:var(--red);background:var(--redsoft)}
-textarea,input[type=text]{width:100%;font:16px/1.5 inherit;font-family:inherit;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip{border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;border-radius:999px;padding:8px 15px;min-height:40px}
+.chip[aria-pressed=true]{border-color:var(--brand);background:var(--brandsoft);color:var(--ink)}
+textarea,input[type=text]{width:100%;font:16px/1.5 "Plus Jakarta Sans",sans-serif;padding:12px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea:focus,input[type=text]:focus{border-color:var(--brand);outline:none}
 textarea{min-height:84px;resize:vertical}
-.tile{background:var(--card);border-radius:16px;padding:16px;text-align:left;border:0;display:block;width:100%;font:inherit;color:inherit}
-.tile b{font:800 18px Archivo,sans-serif;display:block}.tile span{color:var(--mute);font-size:15px}
-.big{font:800 clamp(28px,5vw,40px)/1.1 Archivo,sans-serif}
-.ok{background:var(--oksoft);border-left:5px solid var(--ok)}.bad{background:var(--redsoft);border-left:5px solid var(--red)}.tip{background:var(--warnsoft);border-left:5px solid var(--warn)}
-.fb{border-radius:12px;padding:10px 14px;margin:8px 0 0;font-size:16px}
+.tile{background:var(--card);border-radius:20px;padding:18px;text-align:left;border:1px solid var(--line);display:block;width:100%;font:inherit;color:inherit;box-shadow:var(--shadow),var(--shadow2);position:relative}
+.tile::before{content:"";display:block;width:34px;height:6px;border-radius:9px;background:var(--brand);margin-bottom:12px;opacity:.85}
+.tile:nth-child(5n+2)::before{background:var(--ok)}.tile:nth-child(5n+3)::before{background:#f0b400}.tile:nth-child(5n+4)::before{background:#4f8cf0}.tile:nth-child(5n)::before{background:#d9599a}
+.tile b{font-weight:800;font-size:17px;display:block;margin-bottom:2px}.tile span{color:var(--mute);font-size:14.5px}
+a.tile:hover,button.tile:hover{border-color:var(--brand);transform:translateY(-2px)}
+.big{font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.01em}
+.ok{background:var(--oksoft);border-left:4px solid var(--ok)}.bad{background:var(--badsoft);border-left:4px solid var(--bad)}.tip{background:var(--warnsoft);border-left:4px solid var(--warn)}
+.card.ok,.card.tip,.card.bad{border-color:transparent;border-left-width:4px}
+.fb{border-radius:14px;padding:10px 14px;margin:8px 0 0;font-size:15.5px;color:var(--ink)}
 .mute{color:var(--mute)}.sm{font-size:14px}
 .chat{display:flex;flex-direction:column;gap:10px;margin:14px 0;min-height:160px}
-.msg{max-width:88%;padding:12px 16px;border-radius:18px;position:relative}
-.msg.ai{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
-.msg.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.msg .fb{color:var(--ink)}
-.say{border:0;background:none;padding:0 4px;min-height:auto;font-size:15px;color:var(--ok);text-decoration:underline;cursor:pointer}
-.opt{display:block;width:100%;text-align:left;margin:6px 0;font:17px "Atkinson Hyperlegible",sans-serif;border-color:var(--line)}
-.opt.right{border-color:var(--ok);background:var(--oksoft)}.opt.wrong{border-color:var(--red);background:var(--redsoft)}
-.flash{min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--card);border-radius:20px;padding:26px;border-top:10px solid var(--red)}
-.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
-.passage{font-size:18px;line-height:1.75}
-.w{background:none;border:0;padding:0;min-height:auto;font:inherit;color:inherit;border-bottom:2px dotted var(--red);border-radius:0;cursor:pointer}
-.gloss{position:sticky;bottom:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.gloss button{border-color:var(--bg);background:var(--ink);color:var(--bg)}
-.ex{border-left:4px solid var(--line);padding-left:12px;margin:8px 0}
+.msg{max-width:86%;padding:12px 16px;border-radius:20px;position:relative;box-shadow:var(--shadow)}
+.msg.ai{background:var(--card);align-self:flex-start;border-bottom-left-radius:6px;border:1px solid var(--line)}
+.msg.me{background:var(--brandsoft);color:var(--ink);align-self:flex-end;border-bottom-right-radius:6px}
+.say{border:0;background:none;padding:0 4px;min-height:auto;font-size:14px;color:var(--ok);font-weight:700;cursor:pointer;box-shadow:none}
+.say:hover{text-decoration:underline}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;font:500 16px "Plus Jakarta Sans",sans-serif;border-color:var(--line);background:var(--bg)}
+.opt.right{border-color:var(--ok);background:var(--oksoft)}.opt.wrong{border-color:var(--bad);background:var(--badsoft)}
+.flash{min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--card);border-radius:26px;padding:28px;border:1px solid var(--line);box-shadow:var(--shadow),var(--shadow2);background-image:radial-gradient(circle at 100% 0,var(--soft) 0 90px,transparent 91px)}
+.bar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#7fd6a0);border-radius:9px}
+.passage{font-size:17.5px;line-height:1.8}
+.w{background:none;border:0;padding:0;min-height:auto;font:inherit;color:inherit;border-bottom:2px dotted var(--brand);border-radius:0;cursor:pointer;box-shadow:none}
+.w:hover{background:var(--brandsoft)}
+.gloss{position:sticky;bottom:12px;background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px;margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:0 12px 30px -10px rgba(0,0,0,.4)}
+.gloss button{border-color:transparent;background:color-mix(in srgb,var(--bg) 15%,transparent);color:var(--bg)}
+.ex{border-left:3px solid var(--sun);padding:4px 0 4px 12px;margin:10px 0}
 .ex i{color:var(--mute)}
-table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 11px;border-radius:999px;background:var(--soft)}
+.task{display:flex;gap:12px;align-items:center;margin:8px 0;text-align:left;width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:600}
+.task .ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff}
+.task.done{border-color:var(--ok);background:var(--oksoft)}.task.done .ck{background:var(--ok);border-color:var(--ok)}
+.task.done span:last-child{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--ok)}
+.plancard{background:var(--card);border-radius:26px;padding:22px;border:1px solid var(--line);box-shadow:var(--shadow),var(--shadow2);position:relative;overflow:hidden}
+.plancard::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:var(--sun);opacity:.35;pointer-events:none}
+.plancard>*{position:relative;z-index:1}
 .ai-only[hidden]{display:none}
-.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--line)}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stats b{font-size:22px}.msg{max-width:96%}body{font-size:16px}}
-@media(prefers-reduced-motion:no-preference){.flash{transition:transform .25s}.flash.pop{transform:scale(1.02)}}
+.stack td{padding-right:10px}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr);position:relative}.top>div{padding-right:96px}.hero{position:absolute;right:-8px;top:-6px;width:112px}.stats{margin-right:-96px;gap:6px}.stats div{font-size:13px;padding:4px 12px 4px 5px;gap:6px}.stats b{min-width:28px;height:28px;font-size:15px}nav a{padding:10px 13px;font-size:14px}header{padding-top:22px;padding-bottom:24px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.msg{max-width:95%}body{font-size:16px}header{border-radius:0 0 24px 24px}}
+@media(prefers-reduced-motion:no-preference){.flash{animation:rise .35s ease}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.hero .b1{animation:bob 4s ease-in-out infinite}.hero .b2{animation:bob 4s ease-in-out 2s infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
 </style>
 </head>
 <body>
 <header>
  <div class="top">
-  <div><h1>Fluent English</h1><p>Latihan grammar, kosa kata & ngobrol untuk yang sudah bisa dasar.</p></div>
-  <div class="stats"><div><b id="stStreak">0</b><span>hari beruntun</span></div><div><b id="stDue">0</b><span>kartu hari ini</span></div><div><b id="stKnown">0</b><span>kata dikuasai</span></div></div>
+  <div><h1>Fluent English</h1><p>Sedikit tiap hari, lancar dalam 3 bulan. Grammar, kosa kata, ngobrol, terjemah dan membaca untuk yang sudah bisa dasar.</p>
+  <div class="stats"><div><b id="stStreak">0</b><span>hari beruntun</span></div><div><b id="stDue">0</b><span>kartu hari ini</span></div><div><b id="stKnown">0</b><span>kata dikuasai</span></div></div></div>
+  <svg class="hero" viewBox="0 0 190 170" aria-hidden="true">
+   <circle cx="130" cy="58" r="46" fill="#fff3b0" opacity=".9"/><circle cx="130" cy="58" r="30" fill="#ffb52e"/>
+   <g class="b1"><path d="M14 74h96a14 14 0 0 1 14 14v30a14 14 0 0 1-14 14H52l-18 16 2-16H14A14 14 0 0 1 0 118V88a14 14 0 0 1 14-14z" fill="#e2600c"/><text x="62" y="110" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="22" fill="#fff">Hello!</text></g>
+   <g class="b2"><path d="M86 112h90a14 14 0 0 1 14 14v18a14 14 0 0 1-14 14h-14l2 12-16-12H86a14 14 0 0 1-14-14v-18a14 14 0 0 1 14-14z" fill="#0b8f78"/><text x="131" y="141" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="16" fill="#fff">Halo!</text></g>
+  </svg>
  </div>
- <nav id="nav">
-  <a href="#home">Beranda</a><a href="#talk">Ngobrol</a><a href="#grammar">Grammar</a><a href="#vocab">Kosa Kata</a><a href="#translate">Terjemah</a><a href="#read">Membaca</a>
- </nav>
 </header>
+<nav id="nav"><div>
+  <a href="#home">Beranda</a><a href="#talk">Ngobrol</a><a href="#grammar">Grammar</a><a href="#vocab">Kosa Kata</a><a href="#translate">Terjemah</a><a href="#read">Membaca</a>
+</div></nav>
 <main>
 <section id="v-home">
  <div id="plan"></div>
@@ -457,16 +488,16 @@ function go(v,fn){location.hash=v;setTimeout(()=>{if(fn)fn()},30)}
 let resetArm=false;
 function renderPlan(){
  const el=$('plan');if(!el)return;
- if(!S.plan){el.innerHTML=`<div class="card" style="border-top:8px solid var(--red)"><h2>Rencana 90 hari</h2><p>Program 3 bulan untuk yang sudah bisa dasar: ${GRAM.length} topik grammar, ${allWords().length}+ kosa kata, ${SCEN.length} situasi ngobrol, ${READ.length} bacaan dan ratusan kalimat terjemahan. Sekitar 30–45 menit per hari, dengan 1 hari review setiap minggu.</p><button class="pri" id="planStart">Mulai rencana 90 hari</button></div>`;
+ if(!S.plan){el.innerHTML=`<div class="plancard"><h2>Rencana 90 hari</h2><p>Program 3 bulan untuk yang sudah bisa dasar: ${GRAM.length} topik grammar, ${allWords().length}+ kosa kata, ${SCEN.length} situasi ngobrol, ${READ.length} bacaan dan ratusan kalimat terjemahan. Sekitar 30–45 menit per hari, dengan 1 hari review setiap minggu.</p><button class="pri" id="planStart">Mulai rencana 90 hari</button></div>`;
   $('planStart').onclick=()=>{S.plan={start:today(),day:0};save();renderPlan()};return}
  const d=Math.min(89,S.plan.day),w=Math.floor(d/7),tasks=dayTasks(d),done=tasks.filter(taskDone).length;
  const phase=PHASE[Math.min(PHASE.length-1,Math.floor(d/18))];
  if(S.plan.day>=90){el.innerHTML=`<div class="card ok"><h2>90 hari selesai! 🎉</h2><p>Hebat. Teruskan kartu kosa kata dan ngobrol setiap hari supaya tetap lancar.</p><button class="ghost" id="planReset">Mulai ulang rencana</button></div>`;$('planReset').onclick=()=>{S.plan={start:today(),day:0};save();renderPlan()};return}
- el.innerHTML=`<div class="card" style="border-top:8px solid var(--red)">
+ el.innerHTML=`<div class="plancard">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Hari ${d+1} dari 90</h2><span class="pill">Minggu ${w+1} · ${d%7===6?'Hari review':esc(phase)}</span></div>
   <div class="bar" style="margin:12px 0"><i style="width:${(d/90*100).toFixed(1)}%"></i></div>
   <p class="mute sm" style="margin:0 0 8px">Tugas hari ini tercentang otomatis saat kamu mengerjakannya.</p>
-  ${tasks.map((t,i)=>`<button class="tile" data-t="${i}" style="display:flex;gap:12px;align-items:center;margin:6px 0;background:var(--bg);border:2px solid ${taskDone(t)?'var(--ok)':'var(--line)'}"><span style="font-size:22px;color:${taskDone(t)?'var(--ok)':'var(--mute)'}">${taskDone(t)?'✓':'○'}</span><span style="color:var(--ink)">${esc(t.label)}</span></button>`).join('')}
+  ${tasks.map((t,i)=>`<button class="task${taskDone(t)?' done':''}" data-t="${i}"><span class="ck">${taskDone(t)?'✓':''}</span><span>${esc(t.label)}</span></button>`).join('')}
   <div class="row" style="margin-top:12px;justify-content:space-between"><button class="${done===tasks.length?'pri':'ghost'}" id="planNext">${done===tasks.length?'Selesai! Lanjut ke hari '+(d+2):'Tandai hari ini selesai ('+done+'/'+tasks.length+')'}</button><button class="ghost sm" id="planReset">${resetArm?'Yakin? Ketuk lagi untuk mengulang':'Ulang dari hari 1'}</button></div></div>`;
  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tasks[+b.dataset.t].go());
  $('planNext').onclick=()=>{S.plan.day++;save();renderPlan();window.scrollTo(0,0)};
@@ -589,7 +620,7 @@ function openG(i){
   box.querySelector('.why').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Benar!':'Kurang tepat.'}</b> ${esc(q[3])}</div>`;
   if(ans===g.q.length){S.gram[i]=right;save();touch();lg('g',i);$('gScore').innerHTML=`<div class="card ${right===ans?'ok':'tip'}"><b>Skor: ${right}/${ans}.</b> ${right===ans?'Mantap! Coba pakai pola ini saat ngobrol.':'Baca lagi ringkasannya, lalu ulangi kuis ini besok.'} <button class="ghost" id="gAgain">Ulangi</button></div>`;$('gAgain').onclick=()=>openG(i)}
  }));
- window.scrollTo(0,$('gLesson').offsetTop-20);
+ window.scrollTo(0,$('gLesson').getBoundingClientRect().top+window.scrollY-84);
 }
 $('checkBtn').onclick=async()=>{
  const t=$('checkIn').value.trim();if(!t||!AI)return;$('checkBtn').disabled=true;$('checkOut').innerHTML='<p class="mute">Memeriksa…</p>';
@@ -630,11 +661,11 @@ function nextCard(){
  else $('vMore').onclick=()=>{vQueue=shuffle(allWords().filter(v=>!S.cards[v[0]]&&(vFilter==='all'||v[3]===vFilter))).slice(0,S.newPer);nextCard()};bindCats();return}
  const [en,id,ex,cat]=vCur,isNew=!S.cards[en];
  if(vMode==='en'){
-  box.innerHTML=head+`<div class="flash pop"><span class="pill">${CATS[cat]||cat}${isNew?' · baru':''}</span><div class="big" style="margin:14px 0 6px">${esc(en)}</div><button class="say" id="vSay">▶ dengar</button><div id="vBack" hidden style="margin-top:14px"><p style="font-size:20px;margin:0"><b>${esc(id)}</b></p>${ex?`<p class="mute"><i>${esc(ex)}</i></p>`:''}</div></div>
+  box.innerHTML=head+`<div class="flash"><span class="pill">${CATS[cat]||cat}${isNew?' · baru':''}</span><div class="big" style="margin:14px 0 6px">${esc(en)}</div><button class="say" id="vSay">▶ dengar</button><div id="vBack" hidden style="margin-top:14px"><p style="font-size:20px;margin:0"><b>${esc(id)}</b></p>${ex?`<p class="mute"><i>${esc(ex)}</i></p>`:''}</div></div>
   <div class="row" style="margin-top:12px;justify-content:center" id="vAct"><button class="pri" id="vShow">Lihat arti</button></div>`+cats;
   $('vShow').onclick=()=>{$('vBack').hidden=false;$('vAct').innerHTML='<button data-q="0">Lupa</button><button data-q="1">Ragu</button><button class="pri" data-q="2">Ingat</button>'};
  }else{
-  box.innerHTML=head+`<div class="flash pop"><span class="pill">${CATS[cat]||cat}</span><div class="big" style="margin:14px 0 6px;font-size:26px">${esc(id)}</div>${ex?`<p class="mute sm">Petunjuk: ${esc(ex.replace(new RegExp(en.split(' ')[0].replace(/[^a-z]/gi,''),'i'),'_____'))}</p>`:''}<form id="vForm" style="width:100%;max-width:420px"><input type="text" id="vIn" autocomplete="off" placeholder="Ketik dalam bahasa Inggris"><button class="pri" style="margin-top:8px;width:100%">Cek</button></form><div id="vRes"></div></div><div class="row" style="margin-top:12px;justify-content:center" id="vAct"></div>`+cats;
+  box.innerHTML=head+`<div class="flash"><span class="pill">${CATS[cat]||cat}</span><div class="big" style="margin:14px 0 6px;font-size:26px">${esc(id)}</div>${ex?`<p class="mute sm">Petunjuk: ${esc(ex.replace(new RegExp(en.split(' ')[0].replace(/[^a-z]/gi,''),'i'),'_____'))}</p>`:''}<form id="vForm" style="width:100%;max-width:420px"><input type="text" id="vIn" autocomplete="off" placeholder="Ketik dalam bahasa Inggris"><button class="pri" style="margin-top:8px;width:100%">Cek</button></form><div id="vRes"></div></div><div class="row" style="margin-top:12px;justify-content:center" id="vAct"></div>`+cats;
   $('vIn').focus();
   $('vForm').onsubmit=e=>{e.preventDefault();const g=$('vIn').value.trim().toLowerCase().replace(/[^a-z' ]/g,''),target=en.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z' ]/g,'').trim();
    const ok=g===target||(g.length>3&&target.includes(g)&&g.length>=target.length-3);
