@@ -150,6 +150,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;
 </section>
 </main>
 
+<script src="vocab.js"></script>
 <script>
 {
 /* ================= DATA ================= */
@@ -214,7 +215,7 @@ const GRAM=[
 ];
 
 // [english, indonesian, example, category]
-const VOCAB=[
+const VOCAB_BASE=[
  ["come up with","memikirkan/menemukan (ide, solusi)","She came up with a brilliant solution.","phrasal"],
  ["put off","menunda","Stop putting off your assignment.","phrasal"],
  ["figure out","memahami, mencari tahu","I can't figure out how this works.","phrasal"],
@@ -316,6 +317,7 @@ const VOCAB=[
  ["no wonder","pantas saja","You stayed up till 3? No wonder you're tired.","connector"]
 ];
 
+const VOCAB=(()=>{const seen=new Set();return VOCAB_BASE.concat(window.VOCAB_EXTRA||[]).filter(v=>{const k=v[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true})})();
 const TR=[
  ["Aku udah lama banget nggak ketemu dia.","I haven't seen her in ages."],
  ["Pantas saja kamu capek, kamu kerja dari pagi.","No wonder you're tired. You've been working since this morning."],
@@ -374,7 +376,7 @@ One [[practical|praktis]] tip is to make the first step [[ridiculously|sangat (s
 
 /* ================= STATE ================= */
 const K='fluentEN.v1';
-let S={streak:0,last:'',cards:{},custom:[],gram:{},readDone:{},trDone:0,extraRead:[]};
+let S={newPer:10,extraTr:[],streak:0,last:'',cards:{},custom:[],gram:{},readDone:{},trDone:0,extraRead:[]};
 try{const raw=localStorage.getItem(K);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -534,7 +536,7 @@ function buildQueue(){
  const t=dayNum(today()),w=allWords();
  const due=w.filter(v=>{const c=S.cards[v[0]];return c&&c.due<=t});
  const fresh=w.filter(v=>!S.cards[v[0]]&&(vFilter==='all'||v[3]===vFilter));
- vQueue=shuffle(due).concat(shuffle(fresh).slice(0,Math.max(0,10-due.length)));
+ vQueue=shuffle(due).concat(shuffle(fresh).slice(0,Math.max(0,S.newPer-due.length)));
 }
 function grade(q){
  const c=S.cards[vCur[0]]||{box:0,due:0};
@@ -543,7 +545,7 @@ function grade(q){
  if(q===0)vQueue.push(vCur);
  nextCard();
 }
-const CATS={all:'Semua',phrasal:'Phrasal verb',idiom:'Idiom',collocation:'Kolokasi',word:'Kata lanjut',connector:'Penghubung',saved:'Tersimpan'};
+const CATS={all:'Semua',phrasal:'Phrasal verb',idiom:'Idiom',collocation:'Kolokasi',word:'Kata lanjut',connector:'Penghubung',work:'Kerja & bisnis',feel:'Emosi & sifat',daily:'Percakapan santai',ai:'Dari AI',saved:'Tersimpan'};
 function renderVocab(){
  if(vMode==='list'){renderList();return}
  buildQueue();nextCard();
@@ -552,8 +554,10 @@ function nextCard(){
  vCur=vQueue.shift();const box=$('vBox');
  const known=Object.values(S.cards).filter(c=>c.box>=3).length,tot=allWords().length;
  const head=`<div class="row sm" style="justify-content:space-between;margin-bottom:8px"><span>Sisa sesi: ${vQueue.length+(vCur?1:0)}</span><span>${known}/${tot} dikuasai</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${tot?known/tot*100:0}%"></i></div>`;
- const cats=`<div class="row" style="margin-top:14px">${Object.keys(CATS).map(k=>`<button class="chip vf" data-f="${k}" aria-pressed="${vFilter===k}">${CATS[k]}</button>`).join('')}</div><p class="mute sm">Filter memilih jenis kartu baru yang ditambahkan.</p>`;
- if(!vCur){box.innerHTML=head+`<div class="flash"><div class="big">Selesai untuk sekarang 🎉</div><p class="mute">Kartu yang kamu ulang akan muncul lagi sesuai jadwalnya.</p><button class="pri" id="vMore">Tambah 10 kartu baru</button></div>`+cats;$('vMore').onclick=()=>{const t=dayNum(today());vQueue=shuffle(allWords().filter(v=>!S.cards[v[0]]&&(vFilter==='all'||v[3]===vFilter))).slice(0,10);nextCard()};bindCats();return}
+ const cats=`<div class="row" style="margin-top:14px">${Object.keys(CATS).map(k=>`<button class="chip vf" data-f="${k}" aria-pressed="${vFilter===k}">${CATS[k]}</button>`).join('')}</div><p class="mute sm">Filter memilih jenis kartu baru yang ditambahkan.</p><div class="row sm" style="margin-top:6px">Kartu baru per sesi: ${[10,20,30,50].map(n=>`<button class="chip np" data-n="${n}" aria-pressed="${S.newPer===n}">${n}</button>`).join('')}</div>`+genWordsBox();
+ if(!vCur){box.innerHTML=head+`<div class="flash"><div class="big">Selesai untuk sekarang 🎉</div><p class="mute">Kartu yang kamu ulang akan muncul lagi sesuai jadwalnya.</p><button class="pri" id="vMore">Tambah ${S.newPer} kartu baru</button><p class="mute sm">Belum dipelajari: ${allWords().filter(v=>!S.cards[v[0]]).length} kata</p></div>`+cats;const left=allWords().filter(v=>!S.cards[v[0]]).length;
+ if(!left)$('vMore').outerHTML=`<p><b>Semua ${allWords().length} kata sudah pernah kamu pelajari.</b> ${AI?'Minta kata baru dari AI di bawah.':'Kartu lama tetap muncul untuk diulang sesuai jadwal.'}</p>`;
+ else $('vMore').onclick=()=>{vQueue=shuffle(allWords().filter(v=>!S.cards[v[0]]&&(vFilter==='all'||v[3]===vFilter))).slice(0,S.newPer);nextCard()};bindCats();return}
  const [en,id,ex,cat]=vCur,isNew=!S.cards[en];
  if(vMode==='en'){
   box.innerHTML=head+`<div class="flash pop"><span class="pill">${CATS[cat]||cat}${isNew?' · baru':''}</span><div class="big" style="margin:14px 0 6px">${esc(en)}</div><button class="say" id="vSay">▶ dengar</button><div id="vBack" hidden style="margin-top:14px"><p style="font-size:20px;margin:0"><b>${esc(id)}</b></p>${ex?`<p class="mute"><i>${esc(ex)}</i></p>`:''}</div></div>
@@ -571,7 +575,21 @@ function nextCard(){
  $('vAct').onclick=e=>{const b=e.target.closest('[data-q]');if(b)grade(+b.dataset.q)};
  bindCats();
 }
-function bindCats(){document.querySelectorAll('.vf').forEach(b=>b.onclick=()=>{vFilter=b.dataset.f;if(vMode==='list')renderList();else renderVocab()})}
+function bindCats(){document.querySelectorAll('.vf').forEach(b=>b.onclick=()=>{vFilter=b.dataset.f;if(vMode==='list')renderList();else renderVocab()});
+ document.querySelectorAll('.np').forEach(b=>b.onclick=()=>{S.newPer=+b.dataset.n;save();renderVocab()});
+ const gb=$('genW');if(gb)gb.onclick=genWords}
+function genWordsBox(){return AI?`<div class="card" style="margin-top:14px"><h3>Kata baru dari AI</h3><p class="mute sm">Tidak ada batas: minta 15 ungkapan baru sesuai topik, langsung masuk ke kartumu.</p><div class="row"><input type="text" id="genWT" placeholder="Topik, mis. kesehatan, travel, keuangan, IELTS" style="flex:1 1 220px"><button class="pri" id="genW">Buat 15 kata</button></div><div id="genWOut" class="sm"></div></div>`:''}
+async function genWords(){
+ const topic=$('genWT').value.trim()||'everyday conversation, work and opinions';$('genW').disabled=true;$('genWOut').textContent='Membuat…';
+ const have=allWords().map(v=>v[0]);
+ try{const j=await askJSON(`Create 15 useful English vocabulary items (B2-C2: phrasal verbs, idioms, collocations, natural spoken expressions, advanced words) on the topic: ${topic}. The learner is Indonesian and already knows basic English. Avoid very basic words and avoid these already-known items: ${have.slice(-150).join(', ')}.
+Each item: "en" (the expression), "id" (natural Indonesian meaning), "ex" (one natural example sentence).
+JSON: {"items":[{"en":string,"id":string,"ex":string}]}`);
+  const seen=new Set(have.map(x=>x.toLowerCase()));let n=0;
+  (j.items||[]).forEach(it=>{if(it&&it.en&&!seen.has(String(it.en).toLowerCase())){S.custom.push([String(it.en),String(it.id||''),String(it.ex||''),'ai']);seen.add(String(it.en).toLowerCase());n++}});
+  save();stats();vFilter='ai';vQueue=S.custom.filter(v=>v[3]==='ai'&&!S.cards[v[0]]).slice(-n);nextCard();
+ }catch(e){const o=$('genWOut');if(o)o.textContent=aiErr(e);const b=$('genW');if(b)b.disabled=false}
+}
 function renderList(){
  const w=allWords().filter(v=>vFilter==='all'||v[3]===vFilter);
  $('vBox').innerHTML=`<div class="row">${Object.keys(CATS).map(k=>`<button class="chip vf" data-f="${k}" aria-pressed="${vFilter===k}">${CATS[k]}</button>`).join('')}</div><input type="text" id="vSearch" placeholder="Cari kata…" style="margin:12px 0"><table class="stack"><thead><tr><th>Inggris</th><th>Arti</th><th>Contoh</th><th>Level</th></tr></thead><tbody id="vRows"></tbody></table>`;
@@ -583,10 +601,15 @@ $('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
 /* ================= TRANSLATE ================= */
 let trDir='id',trCur=null;
 function nextTr(){
- const pool=TR.map((p,i)=>({p,i})).filter(o=>TRDIR[o.i]===(trDir==='id'));
+ const pool=TR.map((p,i)=>({p,i})).filter(o=>TRDIR[o.i]===(trDir==='id')).concat(S.extraTr.filter(x=>x[2]===trDir).map(x=>({p:x})));
  const o=pool[Math.floor(Math.random()*pool.length)];trCur=o;
- $('trBox').innerHTML=`<div class="card"><p class="mute sm">${trDir==='id'?'Terjemahkan ke bahasa Inggris':'Terjemahkan ke bahasa Indonesia'}</p><p class="big" style="font-size:clamp(22px,3.5vw,28px)">${esc(o.p[0])}</p><form id="trForm"><textarea id="trIn" placeholder="Jawabanmu…"></textarea><div class="row" style="margin-top:8px"><button class="pri">Cek</button><button type="button" class="ghost" id="trSkip">Lewati</button></div></form><div id="trRes"></div></div><p class="mute sm">Sudah dikerjakan: ${S.trDone} kalimat</p>`;
+ $('trBox').innerHTML=`<div class="card"><p class="mute sm">${trDir==='id'?'Terjemahkan ke bahasa Inggris':'Terjemahkan ke bahasa Indonesia'}</p><p class="big" style="font-size:clamp(22px,3.5vw,28px)">${esc(o.p[0])}</p><form id="trForm"><textarea id="trIn" placeholder="Jawabanmu…"></textarea><div class="row" style="margin-top:8px"><button class="pri">Cek</button><button type="button" class="ghost" id="trSkip">Lewati</button>${AI?'<button type="button" class="ghost" id="trGen">+ 5 kalimat baru dari AI</button>':''}</div><div id="trGenOut" class="sm mute"></div></form><div id="trRes"></div></div><p class="mute sm">Sudah dikerjakan: ${S.trDone} kalimat · tersedia ${pool.length} kalimat untuk arah ini</p>`;
  $('trSkip').onclick=nextTr;
+ const tg=$('trGen');if(tg)tg.onclick=async()=>{tg.disabled=true;$('trGenOut').textContent='Membuat…';
+  try{const j=await askJSON(`Write 5 new ${trDir==='id'?'casual or semi-formal Indonesian sentences (like real daily conversation, may use informal words like nggak, udah) for an upper-intermediate learner to translate into English':'natural English sentences (B2-C1, using idioms, phrasal verbs or tricky grammar) for an Indonesian learner to translate into Indonesian'}, each with a natural ${trDir==='id'?'English':'Indonesian'} translation. Vary the topics. JSON: {"pairs":[{"src":string,"tr":string}]}`);
+   (j.pairs||[]).forEach(p=>{if(p&&p.src)S.extraTr.push([String(p.src),String(p.tr||''),trDir])});save();
+   const last=S.extraTr[S.extraTr.length-1];if(last){trCur={p:last};$('trGenOut').textContent='5 kalimat ditambahkan.';setTimeout(nextTr,600)}
+  }catch(e){$('trGenOut').textContent=aiErr(e);tg.disabled=false}};
  $('trForm').onsubmit=async e=>{e.preventDefault();const ans=$('trIn').value.trim();if(!ans)return;S.trDone++;save();touch();
   const model=o.p[1];
   $('trRes').innerHTML=`<div class="fb ok"><b>Versi natural:</b> ${esc(model)} ${trDir==='id'?`<button class="say" type="button" id="trSay">▶</button>`:''}</div><div id="trAI"></div><div class="row" style="margin-top:10px"><button class="pri" type="button" id="trNext">Kalimat berikutnya</button></div>`;
@@ -637,7 +660,7 @@ renderHome();renderGList();renderRList();route();stats();
 const C=window.claude;
 if(C&&C.use){
  C.use('sample').then(s=>{if(!s)return;AI=s;document.querySelectorAll('.ai-only').forEach(n=>n.hidden=false);
-  $('aiNote').className='card ok';$('aiNote').innerHTML='<b>Partner AI aktif.</b> Di tab Ngobrol, setiap kalimatmu dikoreksi dan dibalas seperti percakapan sungguhan. Kamu juga bisa cek kalimat bebas di tab Grammar dan membuat bacaan baru sesuai topik favoritmu.'}).catch(()=>{});
+  if(location.hash==='#vocab')renderVocab();$('aiNote').className='card ok';$('aiNote').innerHTML='<b>Partner AI aktif.</b> Di tab Ngobrol, setiap kalimatmu dikoreksi dan dibalas seperti percakapan sungguhan. Kamu juga bisa cek kalimat bebas di tab Grammar dan membuat bacaan baru sesuai topik favoritmu.'}).catch(()=>{});
  C.use('tts').then(t=>{if(t)TTS=t}).catch(()=>{});
  C.use('dictation').then(d=>{if(!d)return;DIC=d;const mb=$('micBtn');mb.hidden=false;let on=false;
   d.onFinal(({text})=>{const ta=$('talkIn');ta.value=(ta.value+' '+text).trim()});
