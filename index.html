@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent English Practice</title>
+<meta name="claude:search" content="An English practice app for upper-intermediate learners who speak Indonesian. It has conversation role-play with corrections, advanced grammar lessons with quizzes, spaced-repetition vocabulary cards for idioms and phrasal verbs, English-Indonesian translation drills and reading passages with tap-to-translate words. Bold red header band, white cards, tabbed layout like a language-learning app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm coach, direct, a little playful; Indonesian guidance, English practice.
+   IDEA: a well-used phrasebook with a red cover: tabs for each skill, cards you flip and mark.
+   PICTURE: the working tool itself: chat, flashcard, quiz and text sit at the top of each tab.
+   COLOUR and TYPE: phrasebook red #d62839 band, white pages, ink black, teal #0b7f86 for "correct". Archivo 800 titles, Atkinson Hyperlegible body.
+   LAYOUT: red band with title + stats + tabs; one centred column (max 860px) per tab; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121317);--ink:light-dark(#15161a,#f1f1f4);--mute:light-dark(#5c5f6a,#a7aab5);
+--card:light-dark(#f4f4f6,#1c1d23);--line:light-dark(#e2e2e8,#2c2e36);
+--red:light-dark(#d62839,#b91f30);--redsoft:light-dark(#fde8ea,#3a1a1f);
+--ok:light-dark(#0b7f86,#3fc3cb);--oksoft:light-dark(#e1f4f5,#123236);
+--warn:light-dark(#a35a00,#f0b25a);--warnsoft:light-dark(#fff1dc,#3a2a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}h2{font-size:clamp(24px,3.4vw,32px);font-weight:800}h3{font-size:19px;font-weight:700}
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0}
+.top{max-width:860px;margin:auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.top p{margin:0;opacity:.9}
+.stats{display:flex;gap:18px}.stats div{text-align:right}.stats b{display:block;font:800 28px/1 Archivo,sans-serif}.stats span{font-size:13px;opacity:.85}
+nav{max-width:860px;margin:18px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;font-size:15px;min-height:44px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main{max-width:860px;margin:auto;padding:26px max(4vw,16px) 70px}
+section[hidden]{display:none}
+.lead{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+button,.btn{font:700 15px Archivo,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.ghost{border-color:var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:2px solid var(--line);background:var(--bg);font-weight:700;border-radius:999px;padding:8px 14px;min-height:40px}
+.chip[aria-pressed=true]{border-color:var(--red);background:var(--redsoft)}
+textarea,input[type=text]{width:100%;font:16px/1.5 inherit;font-family:inherit;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.tile{background:var(--card);border-radius:16px;padding:16px;text-align:left;border:0;display:block;width:100%;font:inherit;color:inherit}
+.tile b{font:800 18px Archivo,sans-serif;display:block}.tile span{color:var(--mute);font-size:15px}
+.big{font:800 clamp(28px,5vw,40px)/1.1 Archivo,sans-serif}
+.ok{background:var(--oksoft);border-left:5px solid var(--ok)}.bad{background:var(--redsoft);border-left:5px solid var(--red)}.tip{background:var(--warnsoft);border-left:5px solid var(--warn)}
+.fb{border-radius:12px;padding:10px 14px;margin:8px 0 0;font-size:16px}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0;min-height:160px}
+.msg{max-width:88%;padding:12px 16px;border-radius:18px;position:relative}
+.msg.ai{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--red);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg .fb{color:var(--ink)}
+.say{border:0;background:none;padding:0 4px;min-height:auto;font-size:15px;color:var(--ok);text-decoration:underline;cursor:pointer}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;font:17px "Atkinson Hyperlegible",sans-serif;border-color:var(--line)}
+.opt.right{border-color:var(--ok);background:var(--oksoft)}.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.flash{min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--card);border-radius:20px;padding:26px;border-top:10px solid var(--red)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.passage{font-size:18px;line-height:1.75}
+.w{background:none;border:0;padding:0;min-height:auto;font:inherit;color:inherit;border-bottom:2px dotted var(--red);border-radius:0;cursor:pointer}
+.gloss{position:sticky;bottom:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 16px;margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.gloss button{border-color:var(--bg);background:var(--ink);color:var(--bg)}
+.ex{border-left:4px solid var(--line);padding-left:12px;margin:8px 0}
+.ex i{color:var(--mute)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.ai-only[hidden]{display:none}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--line)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stats b{font-size:22px}.msg{max-width:96%}body{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.flash{transition:transform .25s}.flash.pop{transform:scale(1.02)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>Fluent English</h1><p>Latihan grammar, kosa kata & ngobrol untuk yang sudah bisa dasar.</p></div>
+  <div class="stats"><div><b id="stStreak">0</b><span>hari beruntun</span></div><div><b id="stDue">0</b><span>kartu hari ini</span></div><div><b id="stKnown">0</b><span>kata dikuasai</span></div></div>
+ </div>
+ <nav id="nav">
+  <a href="#home">Beranda</a><a href="#talk">Ngobrol</a><a href="#grammar">Grammar</a><a href="#vocab">Kosa Kata</a><a href="#translate">Terjemah</a><a href="#read">Membaca</a>
+ </nav>
+</header>
+<main>
+<section id="v-home">
+ <h2>Mau latihan apa hari ini?</h2>
+ <p class="lead">Saran: 10 menit kartu kosa kata, 1 topik grammar, lalu ngobrol 5–10 giliran. Konsisten setiap hari lebih penting daripada lama.</p>
+ <div class="grid" id="homeTiles"></div>
+ <div class="card tip" style="margin-top:18px" id="aiNote"><b>Mode latihan mandiri.</b> Percakapan memakai skenario dan contoh jawaban. Buka aplikasi ini sebagai artifact di Claude agar dapat partner ngobrol AI yang mengoreksi kalimatmu.</div>
+</section>
+
+<section id="v-talk" hidden>
+ <h2>Ngobrol</h2>
+ <p class="lead">Pilih situasi, lalu balas dalam bahasa Inggris. Setiap kalimatmu dikoreksi supaya lebih natural.</p>
+ <div class="row" id="scList"></div>
+ <div class="chat" id="chat" aria-live="polite"></div>
+ <form id="talkForm" class="card" style="padding:12px">
+  <textarea id="talkIn" placeholder="Tulis jawabanmu dalam bahasa Inggris…" aria-label="Jawabanmu"></textarea>
+  <div class="row" style="margin-top:8px;justify-content:space-between">
+   <div class="row"><button type="button" id="micBtn" class="ghost" hidden>🎙 Bicara</button><button type="button" id="hintBtn" class="ghost">Butuh ide?</button></div>
+   <div class="row"><button type="button" id="endBtn" class="ghost">Selesai & ringkas</button><button class="pri" id="sendBtn">Kirim</button></div>
+  </div>
+ </form>
+</section>
+
+<section id="v-grammar" hidden>
+ <h2>Grammar tingkat lanjut</h2>
+ <p class="lead">Topik yang sering bikin orang Indonesia terdengar kurang natural. Baca ringkasannya, lalu kerjakan kuisnya.</p>
+ <div id="gList" class="grid"></div>
+ <div id="gLesson"></div>
+ <div class="card ai-only" id="checkBox" hidden style="margin-top:20px">
+  <h3>Cek kalimatku</h3>
+  <p class="mute sm">Tulis kalimat apa saja, AI akan memperbaiki grammar dan memberi versi yang lebih natural.</p>
+  <textarea id="checkIn" placeholder="Contoh: I am agree with you, but the price is too much expensive."></textarea>
+  <div class="row" style="margin-top:8px"><button class="pri" id="checkBtn">Periksa</button></div>
+  <div id="checkOut"></div>
+ </div>
+</section>
+
+<section id="v-vocab" hidden>
+ <h2>Kosa kata</h2>
+ <p class="lead">Phrasal verb, idiom, kolokasi dan kata tingkat lanjut. Kartu diulang dengan sistem jarak (spaced repetition): yang sering lupa muncul lebih sering.</p>
+ <div class="row" id="vModes">
+  <button class="chip" data-m="en" aria-pressed="true">Inggris → Indonesia</button>
+  <button class="chip" data-m="id" aria-pressed="false">Indonesia → Inggris (ketik)</button>
+  <button class="chip" data-m="list" aria-pressed="false">Daftar kata</button>
+ </div>
+ <div id="vBox" style="margin-top:16px"></div>
+</section>
+
+<section id="v-translate" hidden>
+ <h2>Terjemah</h2>
+ <p class="lead">Terjemahkan maknanya, bukan kata per kata. Bandingkan dengan versi natural.</p>
+ <div class="row"><button class="chip" data-d="id" aria-pressed="true">Indonesia → Inggris</button><button class="chip" data-d="en" aria-pressed="false">Inggris → Indonesia</button></div>
+ <div id="trBox" style="margin-top:16px"></div>
+</section>
+
+<section id="v-read" hidden>
+ <h2>Membaca</h2>
+ <p class="lead">Ketuk kata bergaris untuk melihat artinya dan simpan ke kartu kosa katamu.</p>
+ <div class="row" id="rList"></div>
+ <div class="card ai-only" id="genBox" hidden style="margin-top:12px">
+  <div class="row"><input type="text" id="genTopic" placeholder="Topik bacaan baru, mis. climate change, startups, K-pop" style="flex:1 1 220px"><button class="pri" id="genBtn">Buat bacaan</button></div>
+ </div>
+ <div id="rBox" style="margin-top:16px"></div>
+</section>
+</main>
+
+<script>
+{
+/* ================= DATA ================= */
+const SCEN=[
+ {id:'interview',t:'Wawancara kerja',role:'a hiring manager at an international tech company',brief:'a job interview for a marketing or operations role',open:"Thanks for coming in today. To start, could you tell me a little about yourself and why you applied?",
+  lines:["Thanks for coming in today. To start, could you tell me a little about yourself and why you applied?","What would you say is your biggest weakness?","Tell me about a time you had to deal with a difficult colleague.","Where do you see yourself in five years?"],
+  model:["Sure. I've spent the last three years in digital marketing, mostly handling social media campaigns. I applied because I'm keen to work on a larger scale and your company's products really resonate with me.","I tend to take on too much myself. I've been working on it by delegating more and setting clearer priorities at the start of each week.","In my last job, a colleague kept missing deadlines, which held up the whole team. I talked to him privately, figured out he was overloaded, and we split the tasks more evenly.","I'd like to have grown into a leadership role, ideally managing a small team, while still being hands-on with campaigns."]},
+ {id:'smalltalk',t:'Basa-basi dengan rekan baru',role:'a friendly new colleague from Australia',brief:'casual small talk by the office coffee machine on a Monday morning',open:"Morning! I don't think we've met properly yet. How was your weekend?",
+  lines:["Morning! I don't think we've met properly yet. How was your weekend?","Oh nice. Have you been working here long?","Any recommendations for good food around here? I'm still finding my way around.","Anyway, I'd better get back to it. Catch you at lunch maybe?"],
+  model:["Morning! Yeah, it was pretty laid-back, to be honest. I caught up on some sleep and went out for dinner with a few friends. How about yours?","About two years now. Time flies! It took me a while to settle in, but I really like the team.","Definitely. There's a little warung around the corner that does amazing nasi goreng. It's nothing fancy, but it's cheap and always packed at lunch.","Sure, sounds good! I'll swing by your desk around twelve."]},
+ {id:'hotel',t:'Komplain di hotel',role:'a polite but busy hotel front-desk receptionist',brief:'the learner is a guest complaining that their room has problems (air conditioner broken, noisy, not cleaned)',open:"Good evening, how can I help you?",
+  lines:["Good evening, how can I help you?","I'm very sorry to hear that. Could you tell me your room number?","Unfortunately we're fully booked tonight, so I can't move you to another room. Is there anything else I could do?","I completely understand. I'll speak to my manager right away."],
+  model:["Hi, I'm afraid there's a problem with my room. The air conditioner isn't working, and it's way too hot to sleep.","It's room 512. I actually mentioned it this afternoon, but nobody has come up to fix it yet.","Well, if a technician can't fix it within the next hour, I'd appreciate a partial refund or at least a portable fan.","Thank you, I appreciate that. Could you let me know what they decide as soon as possible?"]},
+ {id:'debate',t:'Diskusi opini: media sosial',role:'a curious friend who likes friendly debates and challenges your opinions',brief:'a friendly debate about whether social media does more harm than good',open:"So here's a question for you: do you think social media does more harm than good?",
+  lines:["So here's a question for you: do you think social media does more harm than good?","But isn't it also how a lot of small businesses survive these days?","Fair enough. Should governments regulate it more, then?","Interesting. So what would you change if you were in charge?"],
+  model:["Honestly, I'd say it does a bit more harm than good, especially for teenagers. The constant comparison takes a toll on people's mental health.","That's a fair point, and I'm not saying we should get rid of it. It's more about how we use it. The platforms are designed to keep us hooked.","To some extent, yes. I think there should be stricter rules on data privacy and on how algorithms target young people.","I'd probably start with transparency, forcing platforms to explain why we see certain posts. That alone would make a big difference."]},
+ {id:'work',t:'Menjelaskan pekerjaanmu',role:'a curious person you just met at an international networking event',brief:'networking: the learner explains their job, what they like about it and their plans',open:"Hi, nice to meet you! So, what do you do?",
+  lines:["Hi, nice to meet you! So, what do you do?","That sounds interesting. What does a typical day look like for you?","What's the most challenging part of your job?","Would you ever consider switching careers?"],
+  model:["Nice to meet you too! I work in finance at a logistics company. Basically, I keep track of where the money goes.","It varies, but usually I start by going through emails, then I spend most of the day on reports and meetings with other departments.","Probably the deadlines at the end of the month. Everything piles up at once, so I have to stay really organised.","Maybe someday. I've always been drawn to teaching, so I wouldn't rule it out."]},
+ {id:'plans',t:'Bikin rencana dengan teman',role:'a close friend who is a bit indecisive',brief:'making weekend plans with a friend: deciding where to go, when and how',open:"Hey! Are you free this weekend? We should do something.",
+  lines:["Hey! Are you free this weekend? We should do something.","Hmm, I'm not sure. What did you have in mind?","Saturday's tricky for me. Could we do Sunday instead?","Okay, but how are we getting there?"],
+  model:["I'm free on Saturday afternoon! I'm up for anything, as long as we're not stuck at home.","How about checking out that new café in Kemang and then catching a movie? I've heard the new thriller is really good.","Sure, Sunday works for me too. Shall we meet around two?","Let's just grab a taxi. Parking there is a nightmare, so it'll save us the hassle."]}
+];
+
+const GRAM=[
+ {t:'Mixed conditionals',d:'Masa lalu ↔ sekarang',x:`<p>Dipakai saat <b>syarat</b> dan <b>akibat</b> berada di waktu berbeda.</p><p><b>Masa lalu → sekarang:</b> If + past perfect, would + V1<br><b>Sekarang → masa lalu:</b> If + past simple, would have + V3</p><p>Kesalahan umum: memakai <i>would</i> di dalam klausa <i>if</i>.</p>`,
+  e:[["If I had studied medicine, I would be a doctor now.","Kalau dulu aku kuliah kedokteran, sekarang aku sudah jadi dokter."],["If she weren't so shy, she would have spoken up in the meeting.","Kalau dia tidak pemalu (sifatnya), dia pasti sudah bicara di rapat tadi."]],
+  q:[["If I ___ the train this morning, I wouldn't be stuck here now.",["hadn't missed","didn't miss","wouldn't miss"],0,"Syarat di masa lalu (tadi pagi) → past perfect."],["If he ___ more organised, he wouldn't have forgotten the meeting.",["were","had been","would be"],0,"Sifat yang masih berlaku sekarang → past simple (were)."],["She ___ fluent now if she had lived abroad.",["would be","would have been","will be"],0,"Akibat di masa sekarang → would + V1."],["If you had told me earlier, I ___ the tickets yesterday.",["would have bought","would buy","had bought"],0,"Ini third conditional biasa: keduanya masa lalu."]]},
+ {t:'Inversion untuk penekanan',d:'Never have I…, Not only…',x:`<p>Untuk gaya formal atau dramatis, kata negatif/pembatas dipindah ke depan, lalu <b>auxiliary + subjek</b> dibalik seperti kalimat tanya.</p><p>Pola: <i>Never/Rarely/Seldom/Not only/Hardly…when/No sooner…than/Only after…</i> + aux + subjek.</p><p>Juga untuk conditional formal: <i>Should you need help…</i> = If you need help…; <i>Had I known…</i> = If I had known…</p>`,
+  e:[["Never have I seen such a beautiful sunset.","Belum pernah aku melihat matahari terbenam seindah itu."],["Had I known about the traffic, I would have left earlier.","Seandainya aku tahu soal macetnya, aku pasti berangkat lebih awal."]],
+  q:[["Not only ___ late, but he also forgot the documents.",["was he","he was","he did"],0,"Setelah 'Not only' di depan → inversi: was he."],["Hardly ___ sat down when the phone rang.",["had I","I had","did I"],0,"Hardly + had + subjek + V3 … when."],["___ you have any questions, please contact us.",["Should","Would","If should"],0,"Should you… = If you… (formal)."],["Only after the meeting ___ how serious the problem was.",["did I realise","I realised","I did realise"],0,"Only after… → inversi dengan did."]]},
+ {t:'Modal perfect: menebak masa lalu',d:'must have, can\'t have, should have',x:`<p>Modal + <b>have + V3</b> untuk menilai atau menebak kejadian lampau.</p><table><tr><td><b>must have</b></td><td>pasti sudah (yakin)</td></tr><tr><td><b>can't/couldn't have</b></td><td>tidak mungkin</td></tr><tr><td><b>might/may/could have</b></td><td>mungkin</td></tr><tr><td><b>should have</b></td><td>seharusnya (tapi tidak)</td></tr><tr><td><b>needn't have</b></td><td>tidak perlu (tapi sudah dilakukan)</td></tr></table>`,
+  e:[["She must have left already. Her bag is gone.","Dia pasti sudah pergi. Tasnya tidak ada."],["You shouldn't have said that to him.","Seharusnya kamu tidak bilang begitu padanya."]],
+  q:[["He ___ the email. He replied to it an hour ago.",["must have read","can't have read","should have read"],0,"Ada bukti kuat → must have."],["You ___ brought a gift, but it's really sweet of you.",["needn't have","mustn't have","couldn't have"],0,"Tidak perlu, tapi sudah dilakukan → needn't have."],["She ___ seen me. I was hiding behind the door.",["can't have","must have","should have"],0,"Tidak mungkin → can't have."],["I ___ studied harder. I failed the exam.",["should have","must have","might have"],0,"Penyesalan → should have."]]},
+ {t:'Wish, if only, it\'s time',d:'Harapan & penyesalan',x:`<p><b>Wish + past simple</b>: ingin keadaan sekarang berbeda. <i>I wish I lived closer.</i></p><p><b>Wish + past perfect</b>: menyesali masa lalu. <i>I wish I had listened.</i></p><p><b>Wish + would</b>: kesal dengan kebiasaan orang lain. <i>I wish you would stop interrupting.</i></p><p><b>It's (high) time + past simple</b>: sudah waktunya. <i>It's time we went home.</i></p><p><b>I'd rather you + past simple</b>: lebih suka kalau orang lain… <i>I'd rather you didn't smoke here.</i></p>`,
+  e:[["I wish I could speak Japanese.","Andai aku bisa bahasa Jepang."],["It's high time you started taking this seriously.","Sudah saatnya kamu mulai serius soal ini."]],
+  q:[["I wish I ___ so much money last month.",["hadn't spent","didn't spend","wouldn't spend"],0,"Menyesali masa lalu → past perfect."],["It's time we ___ a decision.",["made","make","will make"],0,"It's time + past simple."],["I wish my neighbours ___ playing loud music at night.",["would stop","stopped","had stopped"],0,"Kesal pada kebiasaan orang lain → would."],["I'd rather you ___ anyone about this.",["didn't tell","don't tell","won't tell"],0,"I'd rather + orang lain + past simple."]]},
+ {t:'Present perfect vs past simple',d:'Kapan pakai have done?',x:`<p><b>Past simple</b>: waktu selesai dan jelas (yesterday, in 2019, last week, when I was a kid).</p><p><b>Present perfect</b>: waktu tidak disebut / masih berhubungan dengan sekarang (ever, never, already, yet, so far, since, for).</p><p><b>Present perfect continuous</b>: aktivitas yang berlangsung sampai sekarang, fokus durasi. <i>I've been waiting for 20 minutes.</i></p><p>Kesalahan umum: <i>I have gone there last year</i> ✗ → <i>I went there last year</i> ✓</p>`,
+  e:[["I've lived in Bandung since 2018.","Aku tinggal di Bandung sejak 2018 (sampai sekarang)."],["I lived in Bandung for five years.","Aku pernah tinggal di Bandung lima tahun (sekarang sudah tidak)."]],
+  q:[["I ___ this movie three times. I love it.",["have seen","saw","have been seeing"],0,"Pengalaman tanpa waktu spesifik."],["We ___ the project last Friday.",["finished","have finished","have been finishing"],0,"Waktu jelas (last Friday) → past simple."],["You look tired. ___ all night?",["Have you been working","Did you work","Have you worked"],0,"Aktivitas lama yang efeknya terlihat sekarang."],["She ___ here since she graduated.",["has worked","worked","works"],0,"Since + titik waktu → present perfect."]]},
+ {t:'Gerund vs infinitive',d:'stop doing vs stop to do',x:`<p>Beberapa kata kerja berubah arti:</p><table><tr><td><b>stop doing</b></td><td>berhenti melakukan</td></tr><tr><td><b>stop to do</b></td><td>berhenti (dari aktivitas lain) untuk melakukan</td></tr><tr><td><b>remember doing</b></td><td>ingat pernah melakukan</td></tr><tr><td><b>remember to do</b></td><td>ingat untuk melakukan</td></tr><tr><td><b>try doing</b></td><td>mencoba (sebagai eksperimen)</td></tr><tr><td><b>try to do</b></td><td>berusaha (sulit)</td></tr><tr><td><b>regret to tell</b></td><td>menyesal harus memberi tahu</td></tr></table><p>Setelah preposisi selalu <b>-ing</b>: <i>I'm looking forward to <b>seeing</b> you</i> (bukan to see).</p>`,
+  e:[["I stopped to buy coffee on the way.","Aku mampir (berhenti) untuk beli kopi di jalan."],["I'm used to waking up early.","Aku sudah terbiasa bangun pagi."]],
+  q:[["I'm looking forward to ___ from you.",["hearing","hear","to hear"],0,"'to' di sini preposisi → -ing."],["Did you remember ___ the door before leaving?",["to lock","locking","lock"],0,"Ingat untuk melakukan (sebelum) → to + V1."],["If the laptop is slow, try ___ it.",["restarting","to restart","restart"],0,"Eksperimen solusi → try + -ing."],["He's not used to ___ in such a big city.",["living","live","have lived"],0,"be used to + -ing."]]},
+ {t:'Passive & causative',d:'have something done',x:`<p><b>Causative</b>: menyuruh orang lain melakukan sesuatu untukmu.<br><i>I <b>had my hair cut</b></i> = aku potong rambut (di salon), bukan memotong sendiri.<br><i>I <b>got my phone fixed</b></i>.</p><p><b>Passive pelaporan</b> (formal): <i>It is said that…</i>, <i>He is believed to be…</i>, <i>She is thought to have left.</i></p><p>Ingat: orang Indonesia sering bilang <i>I cut my hair</i> padahal maksudnya di salon.</p>`,
+  e:[["We're having the kitchen renovated.","Dapur kami sedang direnovasi (oleh tukang)."],["The company is said to be planning layoffs.","Perusahaan itu kabarnya sedang merencanakan PHK."]],
+  q:[["I need to ___ before the trip.",["get my car serviced","service my car by someone","get serviced my car"],0,"get + objek + V3."],["The suspect is believed ___ the country last week.",["to have left","to leave","leaving"],0,"Kejadian lampau → to have + V3."],["Where did you ___?",["have your nails done","do your nails done","have done your nails"],0,"have + objek + V3."],["It ___ that the CEO will resign.",["is rumoured","rumours","is rumouring"],0,"It is + V3 + that…"]]},
+ {t:'Relative clauses',d:'who, which, whose, reduced',x:`<p><b>Defining</b> (tanpa koma) menjelaskan yang mana: <i>The man who called you is my boss.</i></p><p><b>Non-defining</b> (dengan koma) menambah info; tidak boleh pakai <i>that</i>: <i>My boss, who is from Medan, is very kind.</i></p><p><b>which</b> bisa merujuk seluruh kalimat: <i>He was late again, which annoyed everyone.</i></p><p><b>Reduced</b>: <i>The woman (who is) sitting there…</i>, <i>Products (which were) made in Japan…</i></p>`,
+  e:[["That's the girl whose brother works at Google.","Itu cewek yang kakaknya kerja di Google."],["She passed the exam, which surprised everyone.","Dia lulus ujian, dan hal itu mengejutkan semua orang."]],
+  q:[["My sister, ___ lives in Bali, is visiting next week.",["who","that","which"],0,"Non-defining (ada koma) → who, bukan that."],["He forgot my birthday, ___ really hurt.",["which","that","what"],0,"Merujuk seluruh kalimat → which."],["The man ___ car was stolen called the police.",["whose","who","who's"],0,"Kepemilikan → whose."],["Anyone ___ to join should sign up today.",["wanting","wanted","wants"],0,"Reduced relative clause aktif → -ing."]]},
+ {t:'Reporting verbs',d:'suggest, insist, accuse…',x:`<p>Selain <i>said</i> dan <i>told</i>, penutur fasih memakai reporting verb dengan pola masing-masing:</p><table><tr><td><b>suggest</b></td><td>suggest + -ing / suggest that sb (should) do</td></tr><tr><td><b>recommend</b></td><td>recommend + -ing / that…</td></tr><tr><td><b>insist on</b></td><td>insist on + -ing</td></tr><tr><td><b>accuse sb of</b></td><td>+ -ing</td></tr><tr><td><b>convince/urge sb</b></td><td>+ to do</td></tr><tr><td><b>deny/admit</b></td><td>+ -ing</td></tr></table><p>Salah umum: <i>He suggested me to go</i> ✗ → <i>He suggested (that) I go</i> ✓</p>`,
+  e:[["She insisted on paying for dinner.","Dia bersikeras membayar makan malam."],["They accused him of lying.","Mereka menuduhnya berbohong."]],
+  q:[["My doctor suggested ___ less sugar.",["eating","to eat","me to eat"],0,"suggest + -ing."],["He denied ___ the money.",["taking","to take","that take"],0,"deny + -ing."],["She urged me ___ the offer.",["to accept","accepting","accept"],0,"urge + orang + to V1."],["They blamed me ___ the delay.",["for","of","about"],0,"blame sb for sth; accuse sb of sth."]]},
+ {t:'Articles: a, an, the, —',d:'Sumber salah paling umum',x:`<p>Bahasa Indonesia tidak punya artikel, jadi ini sering terlewat.</p><p><b>a/an</b>: satu benda yang disebut pertama kali / tidak spesifik.<br><b>the</b>: sudah jelas yang mana, satu-satunya, atau sudah disebut.<br><b>tanpa artikel</b>: benda jamak/tak terhitung secara umum. <i>Coffee keeps me awake. People are kind.</i></p><p>Profesi butuh <i>a</i>: <i>She is <b>a</b> teacher</i>. Tempat sebagai fungsi tanpa <i>the</i>: <i>go to school, in hospital, at work</i>.</p>`,
+  e:[["Life is short.","Hidup itu singkat (umum, tanpa the)."],["The life of a nurse is hard.","Kehidupan seorang perawat itu berat (spesifik)."]],
+  q:[["My brother is ___ engineer.",["an","the","—"],0,"Profesi → a/an; engineer diawali bunyi vokal."],["___ money can't buy happiness.",["—","The","A"],0,"Umum, tak terhitung → tanpa artikel."],["Can you close ___ window, please?",["the","a","—"],0,"Jelas window yang mana → the."],["I usually go to ___ bed at eleven.",["—","the","a"],0,"go to bed (fungsi) → tanpa artikel."]]},
+ {t:'Cleft sentences',d:'What I need is…',x:`<p>Dipakai saat bicara untuk <b>menekankan</b> bagian tertentu, sangat umum dalam percakapan natural.</p><p><b>What-cleft</b>: <i>What I really need is a holiday.</i><br><b>It-cleft</b>: <i>It was Rina who told me, not Dodi.</i><br><b>All-cleft</b>: <i>All I want is some peace and quiet.</i><br><b>The thing is…</b>: <i>The thing is, I don't have time.</i></p>`,
+  e:[["What surprised me was how friendly everyone was.","Yang bikin aku kaget adalah betapa ramahnya semua orang."],["It's not the money that bothers me, it's the attitude.","Bukan uangnya yang menggangguku, tapi sikapnya."]],
+  q:[["___ I don't understand is why he quit.",["What","That","Which"],0,"What-cleft."],["It was in Bali ___ they first met.",["that","where","which"],0,"It was + X + that."],["All I want ___ a good night's sleep.",["is","are","to"],0,"All I want is…"],["___ is, we're running out of time.",["The thing","What thing","It thing"],0,"The thing is, … (ungkapan umum)."]]},
+ {t:'Future forms',d:'will, going to, future perfect',x:`<p><b>will</b>: keputusan spontan, janji, prediksi pendapat. <i>I'll get it!</i><br><b>going to</b>: rencana yang sudah diputuskan / prediksi dengan bukti. <i>Look at those clouds, it's going to rain.</i><br><b>present continuous</b>: janji/jadwal pribadi. <i>I'm meeting Sarah tomorrow.</i><br><b>future continuous</b>: sedang berlangsung pada waktu tertentu. <i>This time tomorrow I'll be flying.</i><br><b>future perfect</b>: sudah selesai sebelum waktu tertentu. <i>By June, I'll have finished.</i></p>`,
+  e:[["By the time you arrive, we'll have eaten.","Saat kamu datang, kami sudah selesai makan."],["Don't call at 8. I'll be having dinner.","Jangan telepon jam 8, aku sedang makan malam."]],
+  q:[["By 2027, I ___ here for ten years.",["will have worked","will work","am working"],0,"Selesai sebelum waktu tertentu → future perfect."],["A: The phone's ringing. B: I ___ it.",["'ll get","'m going to get","get"],0,"Keputusan spontan → will."],["I ___ the dentist at 3 tomorrow. It's booked.",["'m seeing","will see","see"],0,"Janji yang sudah diatur → present continuous."],["This time next week, we ___ on the beach.",["'ll be lying","'ll lie","'ll have lain"],0,"Sedang berlangsung di waktu itu → future continuous."]]}
+];
+
+// [english, indonesian, example, category]
+const VOCAB=[
+ ["come up with","memikirkan/menemukan (ide, solusi)","She came up with a brilliant solution.","phrasal"],
+ ["put off","menunda","Stop putting off your assignment.","phrasal"],
+ ["figure out","memahami, mencari tahu","I can't figure out how this works.","phrasal"],
+ ["run into","kebetulan bertemu; mengalami (masalah)","I ran into an old friend at the mall.","phrasal"],
+ ["bring up","mengangkat (topik)","Don't bring up politics at dinner.","phrasal"],
+ ["turn down","menolak (tawaran)","He turned down the job offer.","phrasal"],
+ ["look into","menyelidiki, memeriksa","We'll look into the complaint.","phrasal"],
+ ["get over","pulih dari, melupakan","It took her months to get over the breakup.","phrasal"],
+ ["carry out","melaksanakan","The team carried out a survey.","phrasal"],
+ ["point out","menunjukkan, menyoroti","She pointed out a mistake in my report.","phrasal"],
+ ["catch up (on)","mengejar ketertinggalan","I need to catch up on my emails.","phrasal"],
+ ["end up","akhirnya (tanpa direncanakan)","We ended up staying until midnight.","phrasal"],
+ ["back out","mundur (dari janji)","He backed out of the deal at the last minute.","phrasal"],
+ ["fall through","gagal, batal","Our holiday plans fell through.","phrasal"],
+ ["hold up","menghambat; bertahan","Sorry I'm late, I was held up in traffic.","phrasal"],
+ ["get along with","akur dengan","I get along well with my coworkers.","phrasal"],
+ ["live up to","memenuhi (harapan)","The film didn't live up to the hype.","phrasal"],
+ ["cut back on","mengurangi","I'm trying to cut back on sugar.","phrasal"],
+ ["come across","menemukan tak sengaja; terkesan","He comes across as arrogant, but he's shy.","phrasal"],
+ ["wind down","bersantai, mereda","I read before bed to wind down.","phrasal"],
+ ["sort out","membereskan","Let me sort out the paperwork.","phrasal"],
+ ["go through","mengalami (hal sulit); memeriksa","She's going through a tough time.","phrasal"],
+ ["take on","menerima (tanggung jawab)","Don't take on more than you can handle.","phrasal"],
+ ["rule out","mengesampingkan kemungkinan","We can't rule out a delay.","phrasal"],
+ ["break the ice","mencairkan suasana","He told a joke to break the ice.","idiom"],
+ ["hit the nail on the head","tepat sasaran","You've hit the nail on the head.","idiom"],
+ ["a blessing in disguise","hikmah di balik musibah","Losing that job was a blessing in disguise.","idiom"],
+ ["the ball is in your court","keputusan ada di tanganmu","I've made my offer. The ball's in your court.","idiom"],
+ ["cut corners","mengambil jalan pintas (asal-asalan)","Don't cut corners on safety.","idiom"],
+ ["on the same page","sepaham","Let's make sure we're on the same page.","idiom"],
+ ["call it a day","menyudahi (pekerjaan) untuk hari ini","It's late, let's call it a day.","idiom"],
+ ["a piece of cake","sangat mudah","The test was a piece of cake.","idiom"],
+ ["get the hang of","mulai mahir/terbiasa","You'll get the hang of it soon.","idiom"],
+ ["under the weather","kurang enak badan","I'm feeling a bit under the weather.","idiom"],
+ ["beat around the bush","bertele-tele","Stop beating around the bush and tell me.","idiom"],
+ ["once in a blue moon","sangat jarang","I eat fast food once in a blue moon.","idiom"],
+ ["see eye to eye","sependapat","We don't always see eye to eye.","idiom"],
+ ["the last straw","batas kesabaran","Him lying again was the last straw.","idiom"],
+ ["play it by ear","lihat situasi nanti","Let's play it by ear tomorrow.","idiom"],
+ ["miss the boat","kehilangan kesempatan","If you don't apply now, you'll miss the boat.","idiom"],
+ ["a long shot","peluang kecil","It's a long shot, but it's worth a try.","idiom"],
+ ["keep me posted","kabari aku","Keep me posted on the results.","idiom"],
+ ["it's not my cup of tea","bukan seleraku","Horror films aren't my cup of tea.","idiom"],
+ ["make a decision","membuat keputusan (bukan do a decision)","We need to make a decision today.","collocation"],
+ ["take a risk","mengambil risiko","Sometimes you have to take risks.","collocation"],
+ ["pay attention","memperhatikan","Pay attention to the details.","collocation"],
+ ["heavy traffic","macet parah (bukan strong traffic)","There was heavy traffic on the toll road.","collocation"],
+ ["strong coffee","kopi kental","I need a strong coffee.","collocation"],
+ ["meet a deadline","memenuhi tenggat","We barely met the deadline.","collocation"],
+ ["raise awareness","meningkatkan kesadaran","The campaign raised awareness about plastic waste.","collocation"],
+ ["highly recommend","sangat merekomendasikan","I highly recommend this book.","collocation"],
+ ["deeply regret","sangat menyesal","I deeply regret what I said.","collocation"],
+ ["catch a cold","masuk angin, pilek","I caught a cold after the rain.","collocation"],
+ ["do someone a favour","membantu seseorang","Could you do me a favour?","collocation"],
+ ["make progress","mengalami kemajuan","You're making real progress.","collocation"],
+ ["reach an agreement","mencapai kesepakatan","They finally reached an agreement.","collocation"],
+ ["a vast majority","sebagian besar","The vast majority agreed.","collocation"],
+ ["bitterly disappointed","sangat kecewa","She was bitterly disappointed.","collocation"],
+ ["take something for granted","menganggap remeh/biasa","Don't take your health for granted.","collocation"],
+ ["ambiguous","ambigu, bermakna ganda","His answer was deliberately ambiguous.","word"],
+ ["resilient","tangguh, cepat pulih","Children are remarkably resilient.","word"],
+ ["meticulous","sangat teliti","She's meticulous about her work.","word"],
+ ["reluctant","enggan","He was reluctant to admit his mistake.","word"],
+ ["overwhelming","luar biasa banyak; membuat kewalahan","The response was overwhelming.","word"],
+ ["inevitable","tak terhindarkan","Change is inevitable.","word"],
+ ["thrive","berkembang pesat","Some plants thrive in the shade.","word"],
+ ["undermine","melemahkan (diam-diam)","Constant criticism undermines confidence.","word"],
+ ["acknowledge","mengakui","He acknowledged the problem.","word"],
+ ["drawback","kekurangan, kelemahan","The main drawback is the price.","word"],
+ ["feasible","layak, bisa dilakukan","Is the plan financially feasible?","word"],
+ ["tedious","membosankan dan melelahkan","Data entry is tedious work.","word"],
+ ["compelling","meyakinkan, memikat","She made a compelling argument.","word"],
+ ["straightforward","sederhana, lugas","The instructions are straightforward.","word"],
+ ["hesitant","ragu-ragu","I was hesitant to ask.","word"],
+ ["setback","kemunduran, hambatan","The injury was a major setback.","word"],
+ ["thorough","menyeluruh","They did a thorough check.","word"],
+ ["persuade","membujuk","I persuaded her to come.","word"],
+ ["eager","bersemangat, ingin sekali","He's eager to learn.","word"],
+ ["outcome","hasil akhir","We're happy with the outcome.","word"],
+ ["prioritise","mendahulukan","Learn to prioritise your tasks.","word"],
+ ["notorious","terkenal (karena buruk)","Jakarta is notorious for its traffic.","word"],
+ ["subtle","halus, samar","There's a subtle difference.","word"],
+ ["candid","terus terang","Thank you for being so candid.","word"],
+ ["burnout","kelelahan mental karena kerja","Long hours lead to burnout.","word"],
+ ["having said that","meskipun begitu","It's expensive. Having said that, it's worth it.","connector"],
+ ["on top of that","selain itu (lebih parah lagi)","It was raining, and on top of that I lost my umbrella.","connector"],
+ ["as far as I'm concerned","menurut saya","As far as I'm concerned, it's a waste of time.","connector"],
+ ["to be honest","jujur saja","To be honest, I didn't enjoy it.","connector"],
+ ["that being said","namun demikian","That being said, we still need more data.","connector"],
+ ["in other words","dengan kata lain","In other words, we're broke.","connector"],
+ ["by the way","ngomong-ngomong","By the way, did you call your mum?","connector"],
+ ["as a matter of fact","sebenarnya","As a matter of fact, I've been there.","connector"],
+ ["when it comes to","kalau soal","When it comes to food, I'm not picky.","connector"],
+ ["it depends on","tergantung pada","It depends on the weather.","connector"],
+ ["the thing is","masalahnya","The thing is, I don't have the budget.","connector"],
+ ["I mean","maksudku","It's nice. I mean, it's not perfect, but it's nice.","connector"],
+ ["you know what I mean?","kamu paham maksudku?","It just feels off, you know what I mean?","connector"],
+ ["fair enough","masuk akal, oke deh","Fair enough, let's do it your way.","connector"],
+ ["no wonder","pantas saja","You stayed up till 3? No wonder you're tired.","connector"]
+];
+
+const TR=[
+ ["Aku udah lama banget nggak ketemu dia.","I haven't seen her in ages."],
+ ["Pantas saja kamu capek, kamu kerja dari pagi.","No wonder you're tired. You've been working since this morning."],
+ ["Kalau ada pertanyaan, jangan sungkan hubungi saya.","If you have any questions, feel free to get in touch."],
+ ["Rapatnya diundur ke minggu depan.","The meeting has been postponed until next week."],
+ ["Aku belum sempat baca emailnya.","I haven't had a chance to read the email yet."],
+ ["Seharusnya aku berangkat lebih awal.","I should have left earlier."],
+ ["Dia jago banget masak.","She's really good at cooking."],
+ ["Tergantung cuacanya besok.","It depends on the weather tomorrow."],
+ ["Aku lagi nggak mood keluar malam ini.","I'm not in the mood to go out tonight."],
+ ["Sudah waktunya kita pulang.","It's time we went home."],
+ ["Kami sedang memikirkan cara untuk menghemat biaya.","We're trying to come up with ways to cut costs."],
+ ["Jujur, aku kurang setuju dengan idenya.","To be honest, I'm not really on board with the idea."],
+ ["Saya sudah terbiasa bekerja di bawah tekanan.","I'm used to working under pressure."],
+ ["Dia pura-pura nggak lihat aku.","He pretended not to see me."],
+ ["Makin sering latihan, makin lancar ngomongnya.","The more you practise, the more fluent you'll become."],
+ ["The deadline is tight, so we can't afford to cut corners.","Tenggatnya mepet, jadi kita tidak boleh kerja asal-asalan."],
+ ["I'd rather stay in tonight, if you don't mind.","Aku lebih suka di rumah saja malam ini, kalau kamu tidak keberatan."],
+ ["She's been going through a lot lately.","Dia sedang mengalami banyak masalah akhir-akhir ini."],
+ ["It's not worth the hassle.","Nggak sepadan dengan repotnya."],
+ ["Let me get back to you on that.","Nanti saya kabari lagi soal itu."],
+ ["He's not the type to give up easily.","Dia bukan tipe orang yang gampang menyerah."],
+ ["I couldn't help laughing.","Aku nggak bisa menahan tawa."],
+ ["We ended up ordering pizza.","Akhirnya kami pesan pizza."],
+ ["You can't judge a book by its cover.","Jangan menilai sesuatu dari tampilan luarnya."]
+];
+// first 15 sentences are Indonesian sources, the rest English
+const TRDIR=TR.map((p,i)=>i<15);
+
+const READ=[
+ {t:'The myth of multitasking',lv:'B2',x:`Many of us [[pride ourselves on|bangga akan]] being able to do several things at once. We answer emails during meetings, scroll through our phones while watching TV and [[juggle|mengurus banyak hal sekaligus]] work calls with cooking dinner. However, research suggests that true multitasking is largely an [[illusion|ilusi]]. What we actually do is switch rapidly between tasks, and every switch comes at a cost.
+
+Each time we change focus, the brain needs a moment to [[readjust|menyesuaikan kembali]]. These moments may seem [[negligible|sangat kecil, bisa diabaikan]], but they [[add up|bertambah, menumpuk]]. Some studies estimate that heavy task-switching can reduce productivity significantly, and it also makes us more [[prone to|rentan terhadap]] mistakes.
+
+So what can we do instead? One [[approach|pendekatan]] is "time blocking": setting aside a fixed period for a single task and [[resisting the urge|menahan dorongan]] to check notifications. It feels slower at first, but most people find they get more done, and the work is of a higher quality.`,
+  q:[["According to the text, what do we actually do when we 'multitask'?",["Switch quickly between tasks","Do two tasks at the same time perfectly","Use different parts of the brain for each task"],0],["What does 'they add up' refer to?",["The small moments lost when switching","The number of emails we answer","The tasks we finish"],0],["What is 'time blocking'?",["Focusing on one task for a fixed period","Blocking certain websites forever","Working only in the morning"],0]]},
+ {t:'Learning a language as an adult',lv:'B2',x:`It is often said that children are better language learners than adults. While it is true that young children tend to [[pick up|menyerap, mempelajari dengan mudah]] accents more easily, adults have [[advantages|keuntungan]] of their own. They can understand grammar rules [[explicitly|secara eksplisit]], use learning strategies and connect new words to knowledge they already have.
+
+The biggest [[obstacle|hambatan]] for adult learners is often not ability but [[self-consciousness|rasa malu, sadar diri]]. Many adults are afraid of making mistakes, so they avoid speaking. [[Ironically|Ironisnya]], speaking and making mistakes is exactly how we improve. Every error that gets corrected is a lesson that [[sticks|melekat, diingat]].
+
+Experts also emphasise the importance of [[input|masukan (bahasa yang didengar/dibaca)]]. Reading articles, watching series without subtitles and listening to podcasts expose learners to natural language. Combine that with regular speaking practice, and fluency becomes a realistic goal at any age.`,
+  q:[["What advantage do adults have, according to the writer?",["They can understand grammar rules explicitly","They learn accents more easily","They never feel embarrassed"],0],["What is the biggest obstacle for adult learners?",["Fear of making mistakes","Lack of intelligence","Bad memory"],0],["What does the writer recommend?",["Lots of input plus regular speaking practice","Only studying grammar books","Waiting until you are perfect before speaking"],0]]},
+ {t:'The rise of the gig economy',lv:'C1',x:`Over the past decade, the so-called gig economy has [[reshaped|membentuk ulang]] the way millions of people earn a living. Ride-hailing drivers, food couriers and freelance designers are no longer tied to a single employer; instead, they take on short-term jobs, often through apps.
+
+[[Proponents|Pendukung]] argue that this model offers unprecedented [[flexibility|keleluasaan]]. Workers can choose when and how much they work, which suits students, parents and those looking for a [[side income|penghasilan tambahan]]. [[Critics|Para pengkritik]], however, point out that this flexibility often comes at the expense of [[job security|kepastian kerja]]. Gig workers typically lack health insurance, paid leave and a [[steady|tetap, stabil]] income, and they bear many of the costs that a traditional employer would cover.
+
+Governments around the world are now [[grappling with|bergulat dengan, berusaha mengatasi]] how to classify these workers. Are they independent contractors or employees? The answer has [[far-reaching|berdampak luas]] consequences, not only for the workers themselves but also for the companies whose business models depend on them.`,
+  q:[["What do proponents of the gig economy highlight?",["Flexibility","Higher wages","Health insurance"],0],["What is a major concern raised by critics?",["Lack of job security and benefits","Too many working hours required by law","Workers being forced to use one app"],0],["What question are governments trying to answer?",["Whether gig workers are contractors or employees","How to ban ride-hailing apps","How to make apps cheaper"],0]]},
+ {t:'Why we procrastinate',lv:'B2',x:`Almost everyone procrastinates from time to time, but contrary to popular belief, it is not simply a matter of laziness. Psychologists increasingly see procrastination as a problem of [[emotional regulation|pengelolaan emosi]]. We put off tasks not because we don't want to finish them, but because they trigger unpleasant feelings such as boredom, anxiety or [[self-doubt|keraguan terhadap diri sendiri]].
+
+When we [[avoid|menghindari]] a task, we feel instant relief. Unfortunately, this relief is [[short-lived|berumur pendek]]. The task is still there, and now we also feel guilty, which makes it even harder to start. It becomes a [[vicious circle|lingkaran setan]].
+
+One [[practical|praktis]] tip is to make the first step [[ridiculously|sangat (sampai lucu)]] small. Instead of "write the report", tell yourself "open the document and write one sentence". Starting is usually the hardest part; once we [[get going|mulai jalan]], momentum often carries us forward.`,
+  q:[["According to the text, procrastination is mainly…",["A problem with managing emotions","Pure laziness","A sign of low intelligence"],0],["Why does avoiding a task create a 'vicious circle'?",["The relief is short and guilt makes starting harder","The task disappears and comes back","We get more tasks as a punishment"],0],["What practical tip does the writer give?",["Make the first step very small","Work for eight hours without a break","Wait until you feel motivated"],0]]}
+];
+
+/* ================= STATE ================= */
+const K='fluentEN.v1';
+let S={streak:0,last:'',cards:{},custom:[],gram:{},readDone:{},trDone:0,extraRead:[]};
+try{const raw=localStorage.getItem(K);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(new Date(y,m-1,d)/864e5)};
+function touch(){const t=today();if(S.last===t)return;S.streak=S.last&&dayNum(t)-dayNum(S.last)===1?S.streak+1:1;S.last=t;save();stats()}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const allWords=()=>VOCAB.concat(S.custom);
+const INTERVAL=[0,1,3,7,16,35];
+function stats(){
+ const t=dayNum(today()),w=allWords();
+ const due=w.filter(v=>{const c=S.cards[v[0]];return c&&c.due<=t}).length;
+ const known=Object.values(S.cards).filter(c=>c.box>=3).length;
+ $('stStreak').textContent=S.last&&dayNum(today())-dayNum(S.last)<=1?S.streak:0;
+ $('stDue').textContent=due;$('stKnown').textContent=known;
+}
+
+/* ================= AI & VOICE (only inside Claude) ================= */
+let AI=null,TTS=null,DIC=null;
+function speak(txt){
+ if(TTS){TTS.speak(txt,{language:'en'}).catch(()=>{});return}
+ try{const u=new SpeechSynthesisUtterance(txt);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+async function askJSON(prompt){
+ const r=await AI(prompt+'\n\nRespond with ONLY valid JSON, no markdown fences.',{cache:false});
+ const m=String(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw{message:'Jawaban AI tidak terbaca.'};
+ return JSON.parse(m[0]);
+}
+const aiErr=e=>e&&e.code==='rate_limited'?'AI sedang sibuk, coba lagi sebentar.':e&&e.code==='not_granted'?'Akses AI tidak diizinkan.':'Gagal menghubungi AI. Coba lagi.';
+
+/* ================= ROUTER ================= */
+const VIEWS=['home','talk','grammar','vocab','translate','read'];
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='vocab')renderVocab();if(v==='translate'&&!trCur)nextTr();
+ stats();
+}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+/* ================= HOME ================= */
+function renderHome(){
+ const gDone=Object.keys(S.gram).length;
+ const tiles=[["talk","Ngobrol","6 situasi nyata: wawancara, komplain, diskusi opini…"],["vocab","Kartu kosa kata",`${allWords().length} ungkapan: phrasal verb, idiom, kolokasi`],["grammar","Grammar",`${gDone}/${GRAM.length} topik sudah dikerjakan`],["translate","Terjemah",`${TR.length} kalimat sehari-hari, dua arah`],["read","Membaca",`${READ.length+S.extraRead.length} bacaan dengan arti per kata`]];
+ $('homeTiles').innerHTML=tiles.map(t=>`<a class="tile" href="#${t[0]}" style="text-decoration:none"><b>${t[1]}</b><span>${esc(t[2])}</span></a>`).join('');
+}
+
+/* ================= TALK ================= */
+let sc=null,log=[],step=0,busy=false;
+$('scList').innerHTML=SCEN.map(s=>`<button class="chip" data-s="${s.id}" aria-pressed="false">${esc(s.t)}</button>`).join('');
+$('scList').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startScene(b.dataset.s)});
+function bubble(who,text,extra=''){
+ const d=document.createElement('div');d.className='msg '+who;
+ d.innerHTML=`<span class="tx"></span>${who==='ai'?' <button class="say" type="button">▶ dengar</button>':''}${extra}`;
+ d.querySelector('.tx').textContent=text;
+ const sb=d.querySelector('.say');if(sb)sb.onclick=()=>speak(text);
+ $('chat').appendChild(d);d.scrollIntoView({block:'nearest',behavior:'smooth'});return d;
+}
+function fbBox(parent,better,note,ok){
+ const f=document.createElement('div');f.className='fb '+(ok?'ok':'tip');
+ if(ok){f.innerHTML='<b>Sudah natural ✓</b> <span></span>';f.querySelector('span').textContent=note||''}
+ else{f.innerHTML='<b>Lebih natural:</b> <span class="b"></span><div class="sm n"></div>';f.querySelector('.b').textContent=better;f.querySelector('.n').textContent=note||''}
+ parent.appendChild(f);
+}
+async function startScene(id){
+ sc=SCEN.find(s=>s.id===id);log=[];step=0;$('chat').innerHTML='';
+ document.querySelectorAll('#scList .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.s===id));
+ bubble('ai',sc.open);log.push(['Partner',sc.open]);touch();$('talkIn').focus();
+}
+function transcript(){return log.map(l=>l[0]+': '+l[1]).join('\n')}
+$('talkForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;
+ const txt=$('talkIn').value.trim();if(!txt)return;
+ if(!sc){startScene(SCEN[0].id)}
+ $('talkIn').value='';const me=bubble('me',txt);log.push(['Learner',txt]);touch();
+ if(AI){
+  busy=true;$('sendBtn').disabled=true;const wait=bubble('ai','…');
+  try{
+   const j=await askJSON(`You are a friendly native English speaker helping an Indonesian upper-intermediate learner become fluent through conversation.
+Scenario: ${sc.brief}. You play: ${sc.role}.
+Conversation so far:
+${transcript()}
+
+Tasks:
+1. "reply": continue the conversation naturally in spoken English, 1-3 sentences, end with a question or prompt that keeps the learner talking. Occasionally use a useful idiom, phrasal verb or collocation.
+2. Check ONLY the learner's LAST message. If it has grammar mistakes, wrong word choice or sounds unnatural to a native speaker, set "better" to a corrected natural version and "note" to a short explanation in Indonesian (max 2 sentences). If it is already natural, set "better" to null and "note" to a short compliment or tip in Indonesian.
+3. "words": 0-2 useful expressions you used in your reply, each {"en":"...","id":"Indonesian meaning"}.
+JSON shape: {"reply":string,"better":string|null,"note":string,"words":[{"en":string,"id":string}]}`);
+   wait.remove();
+   fbBox(me,j.better,j.note,!j.better);
+   const w=(j.words||[]).filter(x=>x&&x.en).map(x=>`<div class="sm" style="margin-top:6px"><b>${esc(x.en)}</b> = ${esc(x.id)} <button class="say add" type="button" data-en="${esc(x.en)}" data-id="${esc(x.id)}">+ simpan</button></div>`).join('');
+   bubble('ai',String(j.reply||''),w);log.push(['Partner',String(j.reply||'')]);
+  }catch(err){wait.querySelector('.tx').textContent=err.message&&!err.code?err.message:aiErr(err)}
+  busy=false;$('sendBtn').disabled=false;
+ }else{
+  const f=document.createElement('div');f.className='fb tip';
+  f.innerHTML='<b>Contoh jawaban natural:</b> <span></span>';f.querySelector('span').textContent=sc.model[step];me.appendChild(f);
+  step++;
+  if(step<sc.lines.length){bubble('ai',sc.lines[step]);log.push(['Partner',sc.lines[step]])}
+  else bubble('ai','That was great chatting with you! Pick another situation to keep practising.');
+ }
+});
+$('chat').addEventListener('click',e=>{const b=e.target.closest('.add');if(b){addCustom(b.dataset.en,b.dataset.id,'');b.textContent='✓ tersimpan';b.disabled=true}});
+$('talkIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('talkForm').requestSubmit()}});
+$('hintBtn').onclick=async()=>{
+ if(!sc){startScene(SCEN[0].id);return}
+ if(!AI){$('talkIn').value=sc.model[Math.min(step,sc.model.length-1)];$('talkIn').focus();return}
+ $('hintBtn').disabled=true;
+ try{const j=await askJSON(`An Indonesian learner is in this English conversation (${sc.brief}):\n${transcript()}\nSuggest 2 short, natural things the Learner could say next. JSON: {"ideas":[string,string]}`);
+  $('talkIn').placeholder='Ide: '+(j.ideas||[]).join('  /  ');}catch(e){}
+ $('hintBtn').disabled=false;
+};
+$('endBtn').onclick=async()=>{
+ const mine=log.filter(l=>l[0]==='Learner');if(!mine.length)return;
+ if(!AI){bubble('ai',`Sesi selesai. Kamu menulis ${mine.length} jawaban. Bandingkan jawabanmu dengan contoh di atas, lalu coba ucapkan contoh tersebut dengan suara keras.`);return}
+ $('endBtn').disabled=true;const w=bubble('ai','Merangkum sesi…');
+ try{const j=await askJSON(`Review this English conversation by an Indonesian learner:\n${transcript()}\nWrite a short feedback summary in Indonesian: strengths, the 2-3 most important recurring mistakes with corrections, and 3 expressions to learn next. JSON: {"summary":string}`);
+  w.querySelector('.tx').textContent=j.summary;}catch(e){w.querySelector('.tx').textContent=aiErr(e)}
+ $('endBtn').disabled=false;
+};
+
+/* ================= GRAMMAR ================= */
+function renderGList(){
+ $('gList').innerHTML=GRAM.map((g,i)=>{const r=S.gram[i];return `<button class="tile" data-g="${i}"><b>${esc(g.t)}</b><span>${esc(g.d)}${r!=null?` · skor ${r}/${g.q.length}`:''}</span></button>`}).join('');
+}
+$('gList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openG(+b.dataset.g)});
+function openG(i){
+ const g=GRAM[i];
+ const qs=g.q.map((q,qi)=>{const order=shuffle(q[1].map((o,oi)=>oi));return `<div class="card" data-q="${qi}"><p><b>${qi+1}.</b> ${esc(q[0])}</p>${order.map(oi=>`<button class="opt" data-o="${oi}">${esc(q[1][oi])}</button>`).join('')}<div class="why"></div></div>`}).join('');
+ $('gLesson').innerHTML=`<div style="margin-top:22px"><button class="ghost" id="gBack">← Semua topik</button></div><h2 style="margin-top:16px">${esc(g.t)}</h2><div class="card">${g.x}${g.e.map(x=>`<div class="ex">${esc(x[0])} <button class="say" data-say="${esc(x[0])}">▶</button><br><i>${esc(x[1])}</i></div>`).join('')}</div><h3>Kuis</h3>${qs}<div id="gScore"></div>`;
+ $('gList').hidden=true;let ans=0,right=0;
+ $('gBack').onclick=()=>{$('gLesson').innerHTML='';$('gList').hidden=false;renderGList()};
+ $('gLesson').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+ $('gLesson').querySelectorAll('[data-q]').forEach(box=>box.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;
+  const q=g.q[+box.dataset.q],ok=+b.dataset.o===q[2];ans++;if(ok)right++;
+  b.classList.add(ok?'right':'wrong');box.querySelector(`[data-o="${q[2]}"]`).classList.add('right');
+  box.querySelector('.why').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Benar!':'Kurang tepat.'}</b> ${esc(q[3])}</div>`;
+  if(ans===g.q.length){S.gram[i]=right;save();touch();$('gScore').innerHTML=`<div class="card ${right===ans?'ok':'tip'}"><b>Skor: ${right}/${ans}.</b> ${right===ans?'Mantap! Coba pakai pola ini saat ngobrol.':'Baca lagi ringkasannya, lalu ulangi kuis ini besok.'} <button class="ghost" id="gAgain">Ulangi</button></div>`;$('gAgain').onclick=()=>openG(i)}
+ }));
+ window.scrollTo(0,$('gLesson').offsetTop-20);
+}
+$('checkBtn').onclick=async()=>{
+ const t=$('checkIn').value.trim();if(!t||!AI)return;$('checkBtn').disabled=true;$('checkOut').innerHTML='<p class="mute">Memeriksa…</p>';
+ try{const j=await askJSON(`Check this English text written by an Indonesian upper-intermediate learner:\n"""${t}"""\nGive: "correct" (grammatically corrected, minimal changes), "natural" (how a native speaker would say it), "points" (list of short explanations in Indonesian, one per mistake, max 5; empty if none). JSON: {"correct":string,"natural":string,"points":[string]}`);
+  $('checkOut').innerHTML=`<div class="fb ok"><b>Benar secara grammar:</b> ${esc(j.correct)}</div><div class="fb tip"><b>Versi native:</b> ${esc(j.natural)}</div>${(j.points||[]).length?'<ul>'+j.points.map(p=>`<li>${esc(p)}</li>`).join('')+'</ul>':'<p>Tidak ada kesalahan. Bagus!</p>'}`;touch();
+ }catch(e){$('checkOut').innerHTML=`<p class="mute">${esc(aiErr(e))}</p>`}
+ $('checkBtn').disabled=false;
+};
+
+/* ================= VOCAB (spaced repetition) ================= */
+let vMode='en',vQueue=[],vCur=null,vFilter='all';
+function addCustom(en,id,ex){if(!en||allWords().some(v=>v[0].toLowerCase()===en.toLowerCase()))return;S.custom.push([en,id,ex||'','saved']);save();stats()}
+function buildQueue(){
+ const t=dayNum(today()),w=allWords();
+ const due=w.filter(v=>{const c=S.cards[v[0]];return c&&c.due<=t});
+ const fresh=w.filter(v=>!S.cards[v[0]]&&(vFilter==='all'||v[3]===vFilter));
+ vQueue=shuffle(due).concat(shuffle(fresh).slice(0,Math.max(0,10-due.length)));
+}
+function grade(q){
+ const c=S.cards[vCur[0]]||{box:0,due:0};
+ c.box=q===0?0:q===1?Math.max(1,c.box):Math.min(5,c.box+1);
+ c.due=dayNum(today())+(q===0?0:INTERVAL[c.box]);S.cards[vCur[0]]=c;save();touch();
+ if(q===0)vQueue.push(vCur);
+ nextCard();
+}
+const CATS={all:'Semua',phrasal:'Phrasal verb',idiom:'Idiom',collocation:'Kolokasi',word:'Kata lanjut',connector:'Penghubung',saved:'Tersimpan'};
+function renderVocab(){
+ if(vMode==='list'){renderList();return}
+ buildQueue();nextCard();
+}
+function nextCard(){
+ vCur=vQueue.shift();const box=$('vBox');
+ const known=Object.values(S.cards).filter(c=>c.box>=3).length,tot=allWords().length;
+ const head=`<div class="row sm" style="justify-content:space-between;margin-bottom:8px"><span>Sisa sesi: ${vQueue.length+(vCur?1:0)}</span><span>${known}/${tot} dikuasai</span></div><div class="bar" style="margin-bottom:14px"><i style="width:${tot?known/tot*100:0}%"></i></div>`;
+ const cats=`<div class="row" style="margin-top:14px">${Object.keys(CATS).map(k=>`<button class="chip vf" data-f="${k}" aria-pressed="${vFilter===k}">${CATS[k]}</button>`).join('')}</div><p class="mute sm">Filter memilih jenis kartu baru yang ditambahkan.</p>`;
+ if(!vCur){box.innerHTML=head+`<div class="flash"><div class="big">Selesai untuk sekarang 🎉</div><p class="mute">Kartu yang kamu ulang akan muncul lagi sesuai jadwalnya.</p><button class="pri" id="vMore">Tambah 10 kartu baru</button></div>`+cats;$('vMore').onclick=()=>{const t=dayNum(today());vQueue=shuffle(allWords().filter(v=>!S.cards[v[0]]&&(vFilter==='all'||v[3]===vFilter))).slice(0,10);nextCard()};bindCats();return}
+ const [en,id,ex,cat]=vCur,isNew=!S.cards[en];
+ if(vMode==='en'){
+  box.innerHTML=head+`<div class="flash pop"><span class="pill">${CATS[cat]||cat}${isNew?' · baru':''}</span><div class="big" style="margin:14px 0 6px">${esc(en)}</div><button class="say" id="vSay">▶ dengar</button><div id="vBack" hidden style="margin-top:14px"><p style="font-size:20px;margin:0"><b>${esc(id)}</b></p>${ex?`<p class="mute"><i>${esc(ex)}</i></p>`:''}</div></div>
+  <div class="row" style="margin-top:12px;justify-content:center" id="vAct"><button class="pri" id="vShow">Lihat arti</button></div>`+cats;
+  $('vShow').onclick=()=>{$('vBack').hidden=false;$('vAct').innerHTML='<button data-q="0">Lupa</button><button data-q="1">Ragu</button><button class="pri" data-q="2">Ingat</button>'};
+ }else{
+  box.innerHTML=head+`<div class="flash pop"><span class="pill">${CATS[cat]||cat}</span><div class="big" style="margin:14px 0 6px;font-size:26px">${esc(id)}</div>${ex?`<p class="mute sm">Petunjuk: ${esc(ex.replace(new RegExp(en.split(' ')[0].replace(/[^a-z]/gi,''),'i'),'_____'))}</p>`:''}<form id="vForm" style="width:100%;max-width:420px"><input type="text" id="vIn" autocomplete="off" placeholder="Ketik dalam bahasa Inggris"><button class="pri" style="margin-top:8px;width:100%">Cek</button></form><div id="vRes"></div></div><div class="row" style="margin-top:12px;justify-content:center" id="vAct"></div>`+cats;
+  $('vIn').focus();
+  $('vForm').onsubmit=e=>{e.preventDefault();const g=$('vIn').value.trim().toLowerCase().replace(/[^a-z' ]/g,''),target=en.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z' ]/g,'').trim();
+   const ok=g===target||(g.length>3&&target.includes(g)&&g.length>=target.length-3);
+   $('vRes').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Tepat!':'Jawabannya:'}</b> ${esc(en)}</div>`;
+   $('vAct').innerHTML=ok?'<button data-q="1">Agak sulit</button><button class="pri" data-q="2">Lanjut</button>':'<button class="pri" data-q="0">Ulangi nanti</button><button data-q="1">Hampir benar</button>';speak(en)};
+ }
+ const sayB=$('vSay');if(sayB)sayB.onclick=()=>speak(en);
+ $('vAct').onclick=e=>{const b=e.target.closest('[data-q]');if(b)grade(+b.dataset.q)};
+ bindCats();
+}
+function bindCats(){document.querySelectorAll('.vf').forEach(b=>b.onclick=()=>{vFilter=b.dataset.f;if(vMode==='list')renderList();else renderVocab()})}
+function renderList(){
+ const w=allWords().filter(v=>vFilter==='all'||v[3]===vFilter);
+ $('vBox').innerHTML=`<div class="row">${Object.keys(CATS).map(k=>`<button class="chip vf" data-f="${k}" aria-pressed="${vFilter===k}">${CATS[k]}</button>`).join('')}</div><input type="text" id="vSearch" placeholder="Cari kata…" style="margin:12px 0"><table class="stack"><thead><tr><th>Inggris</th><th>Arti</th><th>Contoh</th><th>Level</th></tr></thead><tbody id="vRows"></tbody></table>`;
+ const draw=()=>{const s=$('vSearch').value.toLowerCase();$('vRows').innerHTML=w.filter(v=>!s||v[0].toLowerCase().includes(s)||v[1].toLowerCase().includes(s)).map(v=>{const c=S.cards[v[0]];return `<tr><td><b>${esc(v[0])}</b></td><td>${esc(v[1])}</td><td class="mute">${esc(v[2])}</td><td>${c?['baru','1','2','3','4','5'][c.box]+'/5':'–'}</td></tr>`}).join('')};
+ $('vSearch').oninput=draw;draw();bindCats();
+}
+$('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;vMode=b.dataset.m;document.querySelectorAll('#vModes .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderVocab()});
+
+/* ================= TRANSLATE ================= */
+let trDir='id',trCur=null;
+function nextTr(){
+ const pool=TR.map((p,i)=>({p,i})).filter(o=>TRDIR[o.i]===(trDir==='id'));
+ const o=pool[Math.floor(Math.random()*pool.length)];trCur=o;
+ $('trBox').innerHTML=`<div class="card"><p class="mute sm">${trDir==='id'?'Terjemahkan ke bahasa Inggris':'Terjemahkan ke bahasa Indonesia'}</p><p class="big" style="font-size:clamp(22px,3.5vw,28px)">${esc(o.p[0])}</p><form id="trForm"><textarea id="trIn" placeholder="Jawabanmu…"></textarea><div class="row" style="margin-top:8px"><button class="pri">Cek</button><button type="button" class="ghost" id="trSkip">Lewati</button></div></form><div id="trRes"></div></div><p class="mute sm">Sudah dikerjakan: ${S.trDone} kalimat</p>`;
+ $('trSkip').onclick=nextTr;
+ $('trForm').onsubmit=async e=>{e.preventDefault();const ans=$('trIn').value.trim();if(!ans)return;S.trDone++;save();touch();
+  const model=o.p[1];
+  $('trRes').innerHTML=`<div class="fb ok"><b>Versi natural:</b> ${esc(model)} ${trDir==='id'?`<button class="say" type="button" id="trSay">▶</button>`:''}</div><div id="trAI"></div><div class="row" style="margin-top:10px"><button class="pri" type="button" id="trNext">Kalimat berikutnya</button></div>`;
+  $('trNext').onclick=nextTr;const sy=$('trSay');if(sy)sy.onclick=()=>speak(model);
+  if(AI){$('trAI').innerHTML='<p class="mute sm">AI menilai terjemahanmu…</p>';
+   try{const j=await askJSON(`Source sentence: "${o.p[0]}"\nReference translation: "${model}"\nLearner's translation: "${ans}"\nThe learner is Indonesian, upper-intermediate. Judge whether the learner's translation is correct and natural (other valid wordings are fine). JSON: {"score":1-5,"comment":"short feedback in Indonesian, mention specific errors"}`);
+    $('trAI').innerHTML=`<div class="fb ${j.score>=4?'ok':'tip'}"><b>Nilai ${esc(j.score)}/5.</b> ${esc(j.comment)}</div>`}catch(err){$('trAI').innerHTML=''}
+  }
+ };
+}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{trDir=b.dataset.d;document.querySelectorAll('[data-d]').forEach(c=>c.setAttribute('aria-pressed',c===b));nextTr()});
+
+/* ================= READING ================= */
+const allRead=()=>READ.concat(S.extraRead);
+function renderRList(){$('rList').innerHTML=allRead().map((r,i)=>`<button class="chip" data-r="${i}">${S.readDone[r.t]?'✓ ':''}${esc(r.t)} <span class="mute sm">${esc(r.lv||'')}</span></button>`).join('')}
+$('rList').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)openR(+b.dataset.r)});
+function fmtPassage(x){
+ return x.split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,(m,w,g)=>`<button class="w" data-w="${w}" data-g="${g}">${w}</button>`)+'</p>').join('');
+}
+function openR(i){
+ const r=allRead()[i];
+ $('rBox').innerHTML=`<div class="card"><h2>${esc(r.t)}</h2><div class="row" style="margin-bottom:6px"><button class="ghost" id="rListen">▶ Dengarkan</button></div><div class="passage">${fmtPassage(r.x)}</div><div id="gloss"></div></div><h3>Pemahaman</h3>${r.q.map((q,qi)=>{const ord=shuffle([0,1,2]);return `<div class="card" data-rq="${qi}"><p><b>${qi+1}.</b> ${esc(q[0])}</p>${ord.map(o=>`<button class="opt" data-o="${o}">${esc(q[1][o])}</button>`).join('')}</div>`}).join('')}<div id="rScore"></div>`;
+ $('rListen').onclick=()=>speak(r.x.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g,'$1').slice(0,1990));
+ $('rBox').querySelector('.passage').addEventListener('click',e=>{const b=e.target.closest('.w');if(!b)return;
+  const w=b.dataset.w,g=b.dataset.g,has=allWords().some(v=>v[0].toLowerCase()===w.toLowerCase());
+  $('gloss').innerHTML=`<div class="gloss"><div><b>${esc(w)}</b> = ${esc(g)}</div><div class="row"><button type="button" id="gSay">▶</button><button type="button" id="gAdd" ${has?'disabled':''}>${has?'✓ sudah ada':'+ Simpan ke kartu'}</button></div></div>`;
+  $('gSay').onclick=()=>speak(w);
+  $('gAdd').onclick=()=>{const sent=(r.x.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g,'$1').match(new RegExp('[^.!?]*\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b[^.!?]*[.!?]','i'))||[''])[0].trim();addCustom(w,g,sent);$('gAdd').textContent='✓ tersimpan';$('gAdd').disabled=true}});
+ let ans=0,right=0;
+ $('rBox').querySelectorAll('[data-rq]').forEach(box=>box.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;
+  const q=r.q[+box.dataset.rq],ok=+b.dataset.o===q[2];ans++;if(ok)right++;b.classList.add(ok?'right':'wrong');box.querySelector(`[data-o="${q[2]}"]`).classList.add('right');
+  if(ans===r.q.length){S.readDone[r.t]=right;save();touch();renderRList();$('rScore').innerHTML=`<div class="card ${right===ans?'ok':'tip'}"><b>Skor ${right}/${ans}.</b> Coba ceritakan ulang isi bacaan ini dengan kata-katamu sendiri di tab Ngobrol atau Cek kalimatku.</div>`}}));
+}
+$('genBtn').onclick=async()=>{
+ const topic=$('genTopic').value.trim()||'an interesting everyday topic';if(!AI)return;$('genBtn').disabled=true;$('genBtn').textContent='Membuat…';
+ try{const j=await askJSON(`Write an engaging B2-C1 English reading passage (180-230 words, 3 paragraphs separated by a blank line) about: ${topic}.
+Mark 8-10 advanced words or phrases for an Indonesian learner using the exact syntax [[word|Indonesian meaning]] inside the text.
+Then write 3 multiple-choice comprehension questions with 3 options each, correct option index in "a".
+JSON: {"title":string,"text":string,"questions":[{"q":string,"o":[string,string,string],"a":0|1|2}]}`);
+  const r={t:String(j.title||topic),lv:'AI',x:String(j.text||''),q:(j.questions||[]).map(q=>[q.q,q.o,+q.a])};
+  S.extraRead.push(r);save();renderRList();openR(allRead().length-1);
+ }catch(e){$('rBox').innerHTML=`<p class="mute">${esc(aiErr(e))}</p>`}
+ $('genBtn').disabled=false;$('genBtn').textContent='Buat bacaan';
+};
+
+/* ================= INIT ================= */
+renderHome();renderGList();renderRList();route();stats();
+const C=window.claude;
+if(C&&C.use){
+ C.use('sample').then(s=>{if(!s)return;AI=s;document.querySelectorAll('.ai-only').forEach(n=>n.hidden=false);
+  $('aiNote').className='card ok';$('aiNote').innerHTML='<b>Partner AI aktif.</b> Di tab Ngobrol, setiap kalimatmu dikoreksi dan dibalas seperti percakapan sungguhan. Kamu juga bisa cek kalimat bebas di tab Grammar dan membuat bacaan baru sesuai topik favoritmu.'}).catch(()=>{});
+ C.use('tts').then(t=>{if(t)TTS=t}).catch(()=>{});
+ C.use('dictation').then(d=>{if(!d)return;DIC=d;const mb=$('micBtn');mb.hidden=false;let on=false;
+  d.onFinal(({text})=>{const ta=$('talkIn');ta.value=(ta.value+' '+text).trim()});
+  d.onState(({state})=>{on=state==='listening';mb.textContent=on?'■ Berhenti':'🎙 Bicara';mb.setAttribute('aria-pressed',on)});
+  mb.onclick=()=>{if(on)d.stop().catch(()=>{});else d.start().catch(()=>{})};
+ }).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
