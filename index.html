@@ -87,8 +87,8 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;
 </header>
 <main>
 <section id="v-home">
- <h2>Mau latihan apa hari ini?</h2>
- <p class="lead">Saran: 10 menit kartu kosa kata, 1 topik grammar, lalu ngobrol 5–10 giliran. Konsisten setiap hari lebih penting daripada lama.</p>
+ <div id="plan"></div>
+ <h2 style="margin-top:26px">Latihan bebas</h2>
  <div class="grid" id="homeTiles"></div>
  <div class="card tip" style="margin-top:18px" id="aiNote"><b>Mode latihan mandiri.</b> Percakapan memakai skenario dan contoh jawaban. Buka aplikasi ini sebagai artifact di Claude agar dapat partner ngobrol AI yang mengoreksi kalimatmu.</div>
 </section>
@@ -96,7 +96,8 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;
 <section id="v-talk" hidden>
  <h2>Ngobrol</h2>
  <p class="lead">Pilih situasi, lalu balas dalam bahasa Inggris. Setiap kalimatmu dikoreksi supaya lebih natural.</p>
- <div class="row" id="scList"></div>
+ <div id="scList"></div>
+ <div class="card ai-only" id="customBox" hidden style="margin-top:12px"><h3>Situasi bebas</h3><p class="mute sm">Tulis situasi apa saja (boleh bahasa Indonesia), AI akan memerankan lawan bicaramu.</p><div class="row"><input type="text" id="customIn" placeholder="mis. Aku mau sewa kos dan tawar harga dengan pemiliknya" style="flex:1 1 240px"><button class="pri" id="customBtn" type="button">Mulai</button></div></div>
  <div class="chat" id="chat" aria-live="polite"></div>
  <form id="talkForm" class="card" style="padding:12px">
   <textarea id="talkIn" placeholder="Tulis jawabanmu dalam bahasa Inggris…" aria-label="Jawabanmu"></textarea>
@@ -150,11 +151,11 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;
 </section>
 </main>
 
-<script src="vocab.js"></script>
+<script src="vocab.js"></script><script src="scenarios.js"></script><script src="grammar.js"></script><script src="translate.js"></script><script src="reading.js"></script>
 <script>
 {
 /* ================= DATA ================= */
-const SCEN=[
+const SCEN_BASE=[
  {id:'interview',t:'Wawancara kerja',role:'a hiring manager at an international tech company',brief:'a job interview for a marketing or operations role',open:"Thanks for coming in today. To start, could you tell me a little about yourself and why you applied?",
   lines:["Thanks for coming in today. To start, could you tell me a little about yourself and why you applied?","What would you say is your biggest weakness?","Tell me about a time you had to deal with a difficult colleague.","Where do you see yourself in five years?"],
   model:["Sure. I've spent the last three years in digital marketing, mostly handling social media campaigns. I applied because I'm keen to work on a larger scale and your company's products really resonate with me.","I tend to take on too much myself. I've been working on it by delegating more and setting clearer priorities at the start of each week.","In my last job, a colleague kept missing deadlines, which held up the whole team. I talked to him privately, figured out he was overloaded, and we split the tasks more evenly.","I'd like to have grown into a leadership role, ideally managing a small team, while still being hands-on with campaigns."]},
@@ -175,7 +176,7 @@ const SCEN=[
   model:["I'm free on Saturday afternoon! I'm up for anything, as long as we're not stuck at home.","How about checking out that new café in Kemang and then catching a movie? I've heard the new thriller is really good.","Sure, Sunday works for me too. Shall we meet around two?","Let's just grab a taxi. Parking there is a nightmare, so it'll save us the hassle."]}
 ];
 
-const GRAM=[
+const GRAM_BASE=[
  {t:'Mixed conditionals',d:'Masa lalu ↔ sekarang',x:`<p>Dipakai saat <b>syarat</b> dan <b>akibat</b> berada di waktu berbeda.</p><p><b>Masa lalu → sekarang:</b> If + past perfect, would + V1<br><b>Sekarang → masa lalu:</b> If + past simple, would have + V3</p><p>Kesalahan umum: memakai <i>would</i> di dalam klausa <i>if</i>.</p>`,
   e:[["If I had studied medicine, I would be a doctor now.","Kalau dulu aku kuliah kedokteran, sekarang aku sudah jadi dokter."],["If she weren't so shy, she would have spoken up in the meeting.","Kalau dia tidak pemalu (sifatnya), dia pasti sudah bicara di rapat tadi."]],
   q:[["If I ___ the train this morning, I wouldn't be stuck here now.",["hadn't missed","didn't miss","wouldn't miss"],0,"Syarat di masa lalu (tadi pagi) → past perfect."],["If he ___ more organised, he wouldn't have forgotten the meeting.",["were","had been","would be"],0,"Sifat yang masih berlaku sekarang → past simple (were)."],["She ___ fluent now if she had lived abroad.",["would be","would have been","will be"],0,"Akibat di masa sekarang → would + V1."],["If you had told me earlier, I ___ the tickets yesterday.",["would have bought","would buy","had bought"],0,"Ini third conditional biasa: keduanya masa lalu."]]},
@@ -346,8 +347,9 @@ const TR=[
 ];
 // first 15 sentences are Indonesian sources, the rest English
 const TRDIR=TR.map((p,i)=>i<15);
+const TRS=TR.map((p,i)=>[p[0],p[1],i<15?'id':'en']).concat(window.TR_EXTRA||[]);
 
-const READ=[
+const READ_BASE=[
  {t:'The myth of multitasking',lv:'B2',x:`Many of us [[pride ourselves on|bangga akan]] being able to do several things at once. We answer emails during meetings, scroll through our phones while watching TV and [[juggle|mengurus banyak hal sekaligus]] work calls with cooking dinner. However, research suggests that true multitasking is largely an [[illusion|ilusi]]. What we actually do is switch rapidly between tasks, and every switch comes at a cost.
 
 Each time we change focus, the brain needs a moment to [[readjust|menyesuaikan kembali]]. These moments may seem [[negligible|sangat kecil, bisa diabaikan]], but they [[add up|bertambah, menumpuk]]. Some studies estimate that heavy task-switching can reduce productivity significantly, and it also makes us more [[prone to|rentan terhadap]] mistakes.
@@ -374,9 +376,14 @@ One [[practical|praktis]] tip is to make the first step [[ridiculously|sangat (s
   q:[["According to the text, procrastination is mainly…",["A problem with managing emotions","Pure laziness","A sign of low intelligence"],0],["Why does avoiding a task create a 'vicious circle'?",["The relief is short and guilt makes starting harder","The task disappears and comes back","We get more tasks as a punishment"],0],["What practical tip does the writer give?",["Make the first step very small","Work for eight hours without a break","Wait until you feel motivated"],0]]}
 ];
 
+const BASEGRP={interview:'Kerja',work:'Kerja',smalltalk:'Sosial',plans:'Sosial',hotel:'Travel',debate:'Opini'};
+const SCEN=SCEN_BASE.map(x=>Object.assign({g:BASEGRP[x.id]},x)).concat(window.SCEN_EXTRA||[]).map(x=>Object.assign({open:x.lines&&x.lines[0]},x));
+const GRAM=GRAM_BASE.concat(window.GRAM_EXTRA||[]);
+const READ=READ_BASE.concat(window.READ_EXTRA||[]);
+const GROUPS=['Kerja','Sehari-hari','Travel','Opini','Sosial'];
 /* ================= STATE ================= */
 const K='fluentEN.v1';
-let S={newPer:10,extraTr:[],streak:0,last:'',cards:{},custom:[],gram:{},readDone:{},trDone:0,extraRead:[]};
+let S={newPer:10,extraTr:[],trSeen:[],log:{},plan:null,streak:0,last:'',cards:{},custom:[],gram:{},readDone:{},trDone:0,extraRead:[]};
 try{const raw=localStorage.getItem(K);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -414,21 +421,68 @@ function route(){
  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
  VIEWS.forEach(n=>$('v-'+n).hidden=n!==v);
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(v==='vocab')renderVocab();if(v==='translate'&&!trCur)nextTr();
+ if(v==='home'){renderPlan();renderHome()}if(v==='vocab')renderVocab();if(v==='translate'&&!trCur)nextTr();
  stats();
 }
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 
+/* ================= 90-DAY PLAN ================= */
+const ORDER=[4,12,13,11,16,17,9,22,15,24,0,3,23,2,18,5,19,29,6,7,8,20,21,14,28,10,26,25,1,27].filter(i=>i<GRAM.length);
+const SCORDER=(()=>{const by=GROUPS.map(g=>SCEN.filter(s=>s.g===g)),out=[];for(let k=0;out.length<SCEN.length;k++)by.forEach(a=>{if(a[k])out.push(a[k])});return out})();
+const PHASE=['Fondasi: tense & cerita','Fondasi: preposisi & artikel','Kalimat bersyarat & modal','Struktur kompleks','Bicara seperti native'];
+function lg(k,v){const t=today();S.log=S.log||{};const L=S.log[t]=S.log[t]||{g:[],v:0,t:0,r:[],c:0};
+ if(Array.isArray(L[k])){if(!L[k].includes(v))L[k].push(v)}else L[k]+=1;
+ Object.keys(S.log).filter(d=>dayNum(t)-dayNum(d)>10).forEach(d=>delete S.log[d]);save();renderPlan()}
+function dayTasks(d){
+ const w=Math.floor(d/7),review=d%7===6,ld=d-w;
+ if(review){
+  const studied=ORDER.slice(0,Math.floor((ld)*ORDER.length/77)+1);
+  const weak=studied.slice().sort((a,b)=>(S.gram[a]??0)/GRAM[a].q.length-(S.gram[b]??0)/GRAM[b].q.length)[0];
+  return [
+   {k:'v',n:15,label:'Kosa kata: ulang 15 kartu (yang jatuh tempo + baru)',go:()=>go('vocab')},
+   {k:'g',id:weak,label:'Grammar ulang (skor terendah): '+GRAM[weak].t,go:()=>go('grammar',()=>openG(weak))},
+   {k:'c',n:8,label:'Ngobrol: ceritakan minggu ini (8 kalimat)'+(AI?' di situasi bebas':''),go:()=>go('talk')},
+   {k:'t',n:10,label:'Terjemah 10 kalimat',go:()=>go('translate')}]}
+ const gi=ORDER[Math.min(ORDER.length-1,Math.floor(ld*ORDER.length/77))],sc=SCORDER[ld%SCORDER.length],ri=Math.floor(ld/2)%READ.length;
+ const t=[
+  {k:'v',n:10,label:`Kosa kata: ${S.newPer} kartu baru + ulangan`,go:()=>go('vocab')},
+  {k:'g',id:gi,label:'Grammar: '+GRAM[gi].t,go:()=>go('grammar',()=>openG(gi))},
+  {k:'c',n:5,label:'Ngobrol: '+sc.t+' (min. 5 jawaban)',go:()=>go('talk',()=>startScene(sc.id))},
+  {k:'t',n:5,label:'Terjemah 5 kalimat',go:()=>go('translate')}];
+ if(ld%2===0)t.push({k:'r',id:READ[ri].t,label:'Membaca: '+READ[ri].t+(Math.floor(ld/2)>=READ.length?' (baca ulang)':''),go:()=>go('read',()=>openR(ri))});
+ return t;
+}
+function taskDone(t){const L=(S.log||{})[today()];if(!L)return false;if(t.id!=null)return L[t.k].includes(t.id);return L[t.k]>=t.n}
+function go(v,fn){location.hash=v;setTimeout(()=>{if(fn)fn()},30)}
+let resetArm=false;
+function renderPlan(){
+ const el=$('plan');if(!el)return;
+ if(!S.plan){el.innerHTML=`<div class="card" style="border-top:8px solid var(--red)"><h2>Rencana 90 hari</h2><p>Program 3 bulan untuk yang sudah bisa dasar: ${GRAM.length} topik grammar, ${allWords().length}+ kosa kata, ${SCEN.length} situasi ngobrol, ${READ.length} bacaan dan ratusan kalimat terjemahan. Sekitar 30–45 menit per hari, dengan 1 hari review setiap minggu.</p><button class="pri" id="planStart">Mulai rencana 90 hari</button></div>`;
+  $('planStart').onclick=()=>{S.plan={start:today(),day:0};save();renderPlan()};return}
+ const d=Math.min(89,S.plan.day),w=Math.floor(d/7),tasks=dayTasks(d),done=tasks.filter(taskDone).length;
+ const phase=PHASE[Math.min(PHASE.length-1,Math.floor(d/18))];
+ if(S.plan.day>=90){el.innerHTML=`<div class="card ok"><h2>90 hari selesai! 🎉</h2><p>Hebat. Teruskan kartu kosa kata dan ngobrol setiap hari supaya tetap lancar.</p><button class="ghost" id="planReset">Mulai ulang rencana</button></div>`;$('planReset').onclick=()=>{S.plan={start:today(),day:0};save();renderPlan()};return}
+ el.innerHTML=`<div class="card" style="border-top:8px solid var(--red)">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Hari ${d+1} dari 90</h2><span class="pill">Minggu ${w+1} · ${d%7===6?'Hari review':esc(phase)}</span></div>
+  <div class="bar" style="margin:12px 0"><i style="width:${(d/90*100).toFixed(1)}%"></i></div>
+  <p class="mute sm" style="margin:0 0 8px">Tugas hari ini tercentang otomatis saat kamu mengerjakannya.</p>
+  ${tasks.map((t,i)=>`<button class="tile" data-t="${i}" style="display:flex;gap:12px;align-items:center;margin:6px 0;background:var(--bg);border:2px solid ${taskDone(t)?'var(--ok)':'var(--line)'}"><span style="font-size:22px;color:${taskDone(t)?'var(--ok)':'var(--mute)'}">${taskDone(t)?'✓':'○'}</span><span style="color:var(--ink)">${esc(t.label)}</span></button>`).join('')}
+  <div class="row" style="margin-top:12px;justify-content:space-between"><button class="${done===tasks.length?'pri':'ghost'}" id="planNext">${done===tasks.length?'Selesai! Lanjut ke hari '+(d+2):'Tandai hari ini selesai ('+done+'/'+tasks.length+')'}</button><button class="ghost sm" id="planReset">${resetArm?'Yakin? Ketuk lagi untuk mengulang':'Ulang dari hari 1'}</button></div></div>`;
+ el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tasks[+b.dataset.t].go());
+ $('planNext').onclick=()=>{S.plan.day++;save();renderPlan();window.scrollTo(0,0)};
+ $('planReset').onclick=()=>{if(!resetArm){resetArm=true;renderPlan();return}resetArm=false;S.plan={start:today(),day:0};save();renderPlan()};
+}
+
 /* ================= HOME ================= */
 function renderHome(){
  const gDone=Object.keys(S.gram).length;
- const tiles=[["talk","Ngobrol","6 situasi nyata: wawancara, komplain, diskusi opini…"],["vocab","Kartu kosa kata",`${allWords().length} ungkapan: phrasal verb, idiom, kolokasi`],["grammar","Grammar",`${gDone}/${GRAM.length} topik sudah dikerjakan`],["translate","Terjemah",`${TR.length} kalimat sehari-hari, dua arah`],["read","Membaca",`${READ.length+S.extraRead.length} bacaan dengan arti per kata`]];
+ const tiles=[["talk","Ngobrol",`${SCEN.length} situasi nyata: kerja, travel, opini, sosial`],["vocab","Kartu kosa kata",`${allWords().length} ungkapan: phrasal verb, idiom, kolokasi`],["grammar","Grammar",`${gDone}/${GRAM.length} topik sudah dikerjakan`],["translate","Terjemah",`${TRS.length+S.extraTr.length} kalimat sehari-hari, dua arah`],["read","Membaca",`${READ.length+S.extraRead.length} bacaan dengan arti per kata`]];
  $('homeTiles').innerHTML=tiles.map(t=>`<a class="tile" href="#${t[0]}" style="text-decoration:none"><b>${t[1]}</b><span>${esc(t[2])}</span></a>`).join('');
 }
 
 /* ================= TALK ================= */
 let sc=null,log=[],step=0,busy=false;
-$('scList').innerHTML=SCEN.map(s=>`<button class="chip" data-s="${s.id}" aria-pressed="false">${esc(s.t)}</button>`).join('');
+$('scList').innerHTML=GROUPS.map(g=>`<p class="sm mute" style="margin:12px 0 6px"><b>${g}</b></p><div class="row">${SCEN.filter(s=>s.g===g).map(s=>`<button class="chip" data-s="${s.id}" aria-pressed="false">${esc(s.t)}</button>`).join('')}</div>`).join('');
 $('scList').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startScene(b.dataset.s)});
 function bubble(who,text,extra=''){
  const d=document.createElement('div');d.className='msg '+who;
@@ -443,17 +497,23 @@ function fbBox(parent,better,note,ok){
  else{f.innerHTML='<b>Lebih natural:</b> <span class="b"></span><div class="sm n"></div>';f.querySelector('.b').textContent=better;f.querySelector('.n').textContent=note||''}
  parent.appendChild(f);
 }
-async function startScene(id){
- sc=SCEN.find(s=>s.id===id);log=[];step=0;$('chat').innerHTML='';
+async function startScene(id,custom){
+ sc=custom||SCEN.find(s=>s.id===id);log=[];step=0;$('chat').innerHTML='';
  document.querySelectorAll('#scList .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.s===id));
- bubble('ai',sc.open);log.push(['Partner',sc.open]);touch();$('talkIn').focus();
+ if(sc.open){bubble('ai',sc.open);log.push(['Partner',sc.open])}
+ else{const w=bubble('ai','…');busy=true;
+  try{const j=await askJSON(`Start a role-play conversation to help an Indonesian upper-intermediate learner practise spoken English. Situation (may be written in Indonesian): ${sc.brief}. Decide a fitting role for yourself and write your natural opening line (1-2 sentences, in English). JSON: {"role":string,"open":string}`);
+   sc.role=String(j.role||'a suitable conversation partner');w.querySelector('.tx').textContent=String(j.open||'');log.push(['Partner',String(j.open||'')]);
+  }catch(e){w.querySelector('.tx').textContent=aiErr(e)}busy=false}
+ touch();$('talkIn').focus();
 }
+$('customBtn').onclick=()=>{const t=$('customIn').value.trim();if(!t||!AI)return;startScene('custom',{id:'custom',t:'Situasi bebas',brief:t,role:'a suitable conversation partner',lines:null})};
 function transcript(){return log.map(l=>l[0]+': '+l[1]).join('\n')}
 $('talkForm').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
  const txt=$('talkIn').value.trim();if(!txt)return;
  if(!sc){startScene(SCEN[0].id)}
- $('talkIn').value='';const me=bubble('me',txt);log.push(['Learner',txt]);touch();
+ $('talkIn').value='';const me=bubble('me',txt);log.push(['Learner',txt]);touch();lg('c');
  if(AI){
   busy=true;$('sendBtn').disabled=true;const wait=bubble('ai','…');
   try{
@@ -475,9 +535,9 @@ JSON shape: {"reply":string,"better":string|null,"note":string,"words":[{"en":st
   busy=false;$('sendBtn').disabled=false;
  }else{
   const f=document.createElement('div');f.className='fb tip';
-  f.innerHTML='<b>Contoh jawaban natural:</b> <span></span>';f.querySelector('span').textContent=sc.model[step];me.appendChild(f);
+  if(!sc.model){return}f.innerHTML='<b>Contoh jawaban natural:</b> <span></span>';f.querySelector('span').textContent=sc.model[step];me.appendChild(f);
   step++;
-  if(step<sc.lines.length){bubble('ai',sc.lines[step]);log.push(['Partner',sc.lines[step]])}
+  if(sc.lines&&step<sc.lines.length){bubble('ai',sc.lines[step]);log.push(['Partner',sc.lines[step]])}
   else bubble('ai','That was great chatting with you! Pick another situation to keep practising.');
  }
 });
@@ -485,7 +545,7 @@ $('chat').addEventListener('click',e=>{const b=e.target.closest('.add');if(b){ad
 $('talkIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('talkForm').requestSubmit()}});
 $('hintBtn').onclick=async()=>{
  if(!sc){startScene(SCEN[0].id);return}
- if(!AI){$('talkIn').value=sc.model[Math.min(step,sc.model.length-1)];$('talkIn').focus();return}
+ if(!AI){if(sc.model)$('talkIn').value=sc.model[Math.min(step,sc.model.length-1)];$('talkIn').focus();return}
  $('hintBtn').disabled=true;
  try{const j=await askJSON(`An Indonesian learner is in this English conversation (${sc.brief}):\n${transcript()}\nSuggest 2 short, natural things the Learner could say next. JSON: {"ideas":[string,string]}`);
   $('talkIn').placeholder='Ide: '+(j.ideas||[]).join('  /  ');}catch(e){}
@@ -508,7 +568,17 @@ $('gList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(
 function openG(i){
  const g=GRAM[i];
  const qs=g.q.map((q,qi)=>{const order=shuffle(q[1].map((o,oi)=>oi));return `<div class="card" data-q="${qi}"><p><b>${qi+1}.</b> ${esc(q[0])}</p>${order.map(oi=>`<button class="opt" data-o="${oi}">${esc(q[1][oi])}</button>`).join('')}<div class="why"></div></div>`}).join('');
- $('gLesson').innerHTML=`<div style="margin-top:22px"><button class="ghost" id="gBack">← Semua topik</button></div><h2 style="margin-top:16px">${esc(g.t)}</h2><div class="card">${g.x}${g.e.map(x=>`<div class="ex">${esc(x[0])} <button class="say" data-say="${esc(x[0])}">▶</button><br><i>${esc(x[1])}</i></div>`).join('')}</div><h3>Kuis</h3>${qs}<div id="gScore"></div>`;
+ $('gLesson').innerHTML=`<div style="margin-top:22px"><button class="ghost" id="gBack">← Semua topik</button></div><h2 style="margin-top:16px">${esc(g.t)}</h2><div class="card">${g.x}${g.e.map(x=>`<div class="ex">${esc(x[0])} <button class="say" data-say="${esc(x[0])}">▶</button><br><i>${esc(x[1])}</i></div>`).join('')}</div><h3>Kuis</h3>${qs}<div id="gScore"></div>${AI?'<div class="row" style="margin-top:10px"><button class="ghost" id="gGen">+ 5 soal latihan baru (AI)</button></div>':''}<div id="gMore"></div>`;
+ const gg=$('gGen');if(gg)gg.onclick=async()=>{gg.disabled=true;gg.textContent='Membuat soal…';
+  try{const j=await askJSON(`Create 5 new multiple-choice grammar questions on the topic "${g.t}" (${g.d}) for an Indonesian upper-intermediate English learner. Natural, realistic sentences with a gap ___. 3 options each, exactly one correct. "why": short explanation in Indonesian. JSON: {"qs":[{"s":string,"o":[string,string,string],"a":0|1|2,"why":string}]}`);
+   const box=document.createElement('div');
+   box.innerHTML=(j.qs||[]).map(q=>{const ord=shuffle([0,1,2]);return `<div class="card xq" data-a="${+q.a}" data-why="${esc(q.why)}"><p>${esc(q.s)}</p>${ord.map(o=>`<button class="opt" data-o="${o}">${esc((q.o||[])[o])}</button>`).join('')}<div class="why"></div></div>`}).join('');
+   $('gMore').appendChild(box);
+   box.querySelectorAll('.xq').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||c.dataset.done)return;c.dataset.done=1;const a=+c.dataset.a,ok=+b.dataset.o===a;
+    b.classList.add(ok?'right':'wrong');c.querySelector(`[data-o="${a}"]`).classList.add('right');
+    const w=document.createElement('div');w.className='fb '+(ok?'ok':'bad');w.textContent=(ok?'Benar! ':'Kurang tepat. ')+c.dataset.why;c.querySelector('.why').appendChild(w)}));
+  }catch(e){$('gMore').insertAdjacentHTML('beforeend',`<p class="mute">${esc(aiErr(e))}</p>`)}
+  gg.disabled=false;gg.textContent='+ 5 soal latihan baru (AI)'};
  $('gList').hidden=true;let ans=0,right=0;
  $('gBack').onclick=()=>{$('gLesson').innerHTML='';$('gList').hidden=false;renderGList()};
  $('gLesson').querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
@@ -517,7 +587,7 @@ function openG(i){
   const q=g.q[+box.dataset.q],ok=+b.dataset.o===q[2];ans++;if(ok)right++;
   b.classList.add(ok?'right':'wrong');box.querySelector(`[data-o="${q[2]}"]`).classList.add('right');
   box.querySelector('.why').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Benar!':'Kurang tepat.'}</b> ${esc(q[3])}</div>`;
-  if(ans===g.q.length){S.gram[i]=right;save();touch();$('gScore').innerHTML=`<div class="card ${right===ans?'ok':'tip'}"><b>Skor: ${right}/${ans}.</b> ${right===ans?'Mantap! Coba pakai pola ini saat ngobrol.':'Baca lagi ringkasannya, lalu ulangi kuis ini besok.'} <button class="ghost" id="gAgain">Ulangi</button></div>`;$('gAgain').onclick=()=>openG(i)}
+  if(ans===g.q.length){S.gram[i]=right;save();touch();lg('g',i);$('gScore').innerHTML=`<div class="card ${right===ans?'ok':'tip'}"><b>Skor: ${right}/${ans}.</b> ${right===ans?'Mantap! Coba pakai pola ini saat ngobrol.':'Baca lagi ringkasannya, lalu ulangi kuis ini besok.'} <button class="ghost" id="gAgain">Ulangi</button></div>`;$('gAgain').onclick=()=>openG(i)}
  }));
  window.scrollTo(0,$('gLesson').offsetTop-20);
 }
@@ -541,7 +611,7 @@ function buildQueue(){
 function grade(q){
  const c=S.cards[vCur[0]]||{box:0,due:0};
  c.box=q===0?0:q===1?Math.max(1,c.box):Math.min(5,c.box+1);
- c.due=dayNum(today())+(q===0?0:INTERVAL[c.box]);S.cards[vCur[0]]=c;save();touch();
+ c.due=dayNum(today())+(q===0?0:INTERVAL[c.box]);S.cards[vCur[0]]=c;save();touch();lg('v');
  if(q===0)vQueue.push(vCur);
  nextCard();
 }
@@ -601,16 +671,18 @@ $('vModes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if
 /* ================= TRANSLATE ================= */
 let trDir='id',trCur=null;
 function nextTr(){
- const pool=TR.map((p,i)=>({p,i})).filter(o=>TRDIR[o.i]===(trDir==='id')).concat(S.extraTr.filter(x=>x[2]===trDir).map(x=>({p:x})));
- const o=pool[Math.floor(Math.random()*pool.length)];trCur=o;
- $('trBox').innerHTML=`<div class="card"><p class="mute sm">${trDir==='id'?'Terjemahkan ke bahasa Inggris':'Terjemahkan ke bahasa Indonesia'}</p><p class="big" style="font-size:clamp(22px,3.5vw,28px)">${esc(o.p[0])}</p><form id="trForm"><textarea id="trIn" placeholder="Jawabanmu…"></textarea><div class="row" style="margin-top:8px"><button class="pri">Cek</button><button type="button" class="ghost" id="trSkip">Lewati</button>${AI?'<button type="button" class="ghost" id="trGen">+ 5 kalimat baru dari AI</button>':''}</div><div id="trGenOut" class="sm mute"></div></form><div id="trRes"></div></div><p class="mute sm">Sudah dikerjakan: ${S.trDone} kalimat · tersedia ${pool.length} kalimat untuk arah ini</p>`;
+ const pool=TRS.concat(S.extraTr).filter(x=>x[2]===trDir).map(x=>({p:x}));
+ let fresh=pool.filter(o=>!S.trSeen.includes(o.p[0]));
+ if(!fresh.length){S.trSeen=S.trSeen.filter(x=>!pool.some(o=>o.p[0]===x));fresh=pool}
+ const o=fresh[Math.floor(Math.random()*fresh.length)];trCur=o;
+ $('trBox').innerHTML=`<div class="card"><p class="mute sm">${trDir==='id'?'Terjemahkan ke bahasa Inggris':'Terjemahkan ke bahasa Indonesia'}</p><p class="big" style="font-size:clamp(22px,3.5vw,28px)">${esc(o.p[0])}</p><form id="trForm"><textarea id="trIn" placeholder="Jawabanmu…"></textarea><div class="row" style="margin-top:8px"><button class="pri">Cek</button><button type="button" class="ghost" id="trSkip">Lewati</button>${AI?'<button type="button" class="ghost" id="trGen">+ 5 kalimat baru dari AI</button>':''}</div><div id="trGenOut" class="sm mute"></div></form><div id="trRes"></div></div><p class="mute sm">Sudah dikerjakan: ${S.trDone} kalimat · ${pool.length-fresh.length+1}/${pool.length} kalimat arah ini sudah muncul</p>`;
  $('trSkip').onclick=nextTr;
  const tg=$('trGen');if(tg)tg.onclick=async()=>{tg.disabled=true;$('trGenOut').textContent='Membuat…';
   try{const j=await askJSON(`Write 5 new ${trDir==='id'?'casual or semi-formal Indonesian sentences (like real daily conversation, may use informal words like nggak, udah) for an upper-intermediate learner to translate into English':'natural English sentences (B2-C1, using idioms, phrasal verbs or tricky grammar) for an Indonesian learner to translate into Indonesian'}, each with a natural ${trDir==='id'?'English':'Indonesian'} translation. Vary the topics. JSON: {"pairs":[{"src":string,"tr":string}]}`);
    (j.pairs||[]).forEach(p=>{if(p&&p.src)S.extraTr.push([String(p.src),String(p.tr||''),trDir])});save();
    const last=S.extraTr[S.extraTr.length-1];if(last){trCur={p:last};$('trGenOut').textContent='5 kalimat ditambahkan.';setTimeout(nextTr,600)}
   }catch(e){$('trGenOut').textContent=aiErr(e);tg.disabled=false}};
- $('trForm').onsubmit=async e=>{e.preventDefault();const ans=$('trIn').value.trim();if(!ans)return;S.trDone++;save();touch();
+ $('trForm').onsubmit=async e=>{e.preventDefault();const ans=$('trIn').value.trim();if(!ans)return;S.trDone++;if(!S.trSeen.includes(o.p[0]))S.trSeen.push(o.p[0]);save();touch();lg('t');
   const model=o.p[1];
   $('trRes').innerHTML=`<div class="fb ok"><b>Versi natural:</b> ${esc(model)} ${trDir==='id'?`<button class="say" type="button" id="trSay">▶</button>`:''}</div><div id="trAI"></div><div class="row" style="margin-top:10px"><button class="pri" type="button" id="trNext">Kalimat berikutnya</button></div>`;
   $('trNext').onclick=nextTr;const sy=$('trSay');if(sy)sy.onclick=()=>speak(model);
@@ -641,7 +713,7 @@ function openR(i){
  let ans=0,right=0;
  $('rBox').querySelectorAll('[data-rq]').forEach(box=>box.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;
   const q=r.q[+box.dataset.rq],ok=+b.dataset.o===q[2];ans++;if(ok)right++;b.classList.add(ok?'right':'wrong');box.querySelector(`[data-o="${q[2]}"]`).classList.add('right');
-  if(ans===r.q.length){S.readDone[r.t]=right;save();touch();renderRList();$('rScore').innerHTML=`<div class="card ${right===ans?'ok':'tip'}"><b>Skor ${right}/${ans}.</b> Coba ceritakan ulang isi bacaan ini dengan kata-katamu sendiri di tab Ngobrol atau Cek kalimatku.</div>`}}));
+  if(ans===r.q.length){S.readDone[r.t]=right;save();touch();lg('r',r.t);renderRList();$('rScore').innerHTML=`<div class="card ${right===ans?'ok':'tip'}"><b>Skor ${right}/${ans}.</b> Coba ceritakan ulang isi bacaan ini dengan kata-katamu sendiri di tab Ngobrol atau Cek kalimatku.</div>`}}));
 }
 $('genBtn').onclick=async()=>{
  const topic=$('genTopic').value.trim()||'an interesting everyday topic';if(!AI)return;$('genBtn').disabled=true;$('genBtn').textContent='Membuat…';
@@ -656,11 +728,11 @@ JSON: {"title":string,"text":string,"questions":[{"q":string,"o":[string,string,
 };
 
 /* ================= INIT ================= */
-renderHome();renderGList();renderRList();route();stats();
+renderHome();renderGList();renderRList();route();stats();renderPlan();
 const C=window.claude;
 if(C&&C.use){
  C.use('sample').then(s=>{if(!s)return;AI=s;document.querySelectorAll('.ai-only').forEach(n=>n.hidden=false);
-  if(location.hash==='#vocab')renderVocab();$('aiNote').className='card ok';$('aiNote').innerHTML='<b>Partner AI aktif.</b> Di tab Ngobrol, setiap kalimatmu dikoreksi dan dibalas seperti percakapan sungguhan. Kamu juga bisa cek kalimat bebas di tab Grammar dan membuat bacaan baru sesuai topik favoritmu.'}).catch(()=>{});
+  renderPlan();if(location.hash==='#vocab')renderVocab();$('aiNote').className='card ok';$('aiNote').innerHTML='<b>Partner AI aktif.</b> Di tab Ngobrol, setiap kalimatmu dikoreksi dan dibalas seperti percakapan sungguhan. Kamu juga bisa cek kalimat bebas di tab Grammar dan membuat bacaan baru sesuai topik favoritmu.'}).catch(()=>{});
  C.use('tts').then(t=>{if(t)TTS=t}).catch(()=>{});
  C.use('dictation').then(d=>{if(!d)return;DIC=d;const mb=$('micBtn');mb.hidden=false;let on=false;
   d.onFinal(({text})=>{const ta=$('talkIn');ta.value=(ta.value+' '+text).trim()});
