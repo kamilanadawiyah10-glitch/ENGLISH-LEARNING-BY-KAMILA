@@ -437,7 +437,24 @@ function stats(){
 let AI=null,TTS=null,DIC=null;
 function speak(txt){
  if(TTS){TTS.speak(txt,{language:'en'}).catch(()=>{});return}
- try{const u=new SpeechSynthesisUtterance(txt);u.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=.95;
+  const vs=speechSynthesis.getVoices(),pick=vs.find(v=>/^en[-_]US/i.test(v.lang)&&/natural|google|samantha|aria|jenny/i.test(v.name))||vs.find(v=>/^en[-_](US|GB)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
+  if(pick)u.voice=pick;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+/* browser speech recognition, used when Claude's dictation is not available (downloaded file) */
+function browserMic(){
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R||DIC)return;
+ const mb=$('micBtn');mb.hidden=false;let rec=null;
+ const setOn=on=>{mb.textContent=on?'■ Berhenti':'🎙 Bicara';mb.setAttribute('aria-pressed',on)};
+ mb.onclick=()=>{
+  if(rec){rec.stop();return}
+  rec=new R();rec.lang='en-US';rec.interimResults=false;rec.continuous=true;
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const ta=$('talkIn');ta.value=(ta.value+' '+e.results[i][0].transcript).trim()}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){mb.textContent='🎙 Mikrofon tidak diizinkan';mb.disabled=true}};
+  rec.onend=()=>{rec=null;setOn(false)};
+  try{rec.start();setOn(true)}catch(err){rec=null}
+ };
 }
 async function askJSON(prompt){
  const r=await AI(prompt+'\n\nRespond with ONLY valid JSON, no markdown fences.',{cache:false});
@@ -761,11 +778,12 @@ JSON: {"title":string,"text":string,"questions":[{"q":string,"o":[string,string,
 /* ================= INIT ================= */
 renderHome();renderGList();renderRList();route();stats();renderPlan();
 const C=window.claude;
+if(!(C&&C.use))browserMic();
 if(C&&C.use){
  C.use('sample').then(s=>{if(!s)return;AI=s;document.querySelectorAll('.ai-only').forEach(n=>n.hidden=false);
   renderPlan();if(location.hash==='#vocab')renderVocab();$('aiNote').className='card ok';$('aiNote').innerHTML='<b>Partner AI aktif.</b> Di tab Ngobrol, setiap kalimatmu dikoreksi dan dibalas seperti percakapan sungguhan. Kamu juga bisa cek kalimat bebas di tab Grammar dan membuat bacaan baru sesuai topik favoritmu.'}).catch(()=>{});
  C.use('tts').then(t=>{if(t)TTS=t}).catch(()=>{});
- C.use('dictation').then(d=>{if(!d)return;DIC=d;const mb=$('micBtn');mb.hidden=false;let on=false;
+ C.use('dictation').then(d=>{if(!d){browserMic();return}DIC=d;const mb=$('micBtn');mb.hidden=false;mb.disabled=false;let on=false;
   d.onFinal(({text})=>{const ta=$('talkIn');ta.value=(ta.value+' '+text).trim()});
   d.onState(({state})=>{on=state==='listening';mb.textContent=on?'■ Berhenti':'🎙 Bicara';mb.setAttribute('aria-pressed',on)});
   mb.onclick=()=>{if(on)d.stop().catch(()=>{});else d.start().catch(()=>{})};

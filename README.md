@@ -10,3 +10,8 @@ Aplikasi latihan bahasa Inggris untuk level menengah–atas (bukan dari nol). Bu
 - **Membaca**: 20 bacaan B1+–C1 dengan arti per kata + bacaan baru dari AI.
 
 Data: `vocab.js`, `scenarios.js`, `grammar.js`, `translate.js`, `reading.js`. Progres disimpan di browser (localStorage).
+
+## Versi offline (unduh)
+
+`fluent-english-offline.html` adalah satu file berisi semuanya. Simpan, lalu buka di Chrome atau Edge. Untuk membuat ulang file ini setelah mengubah data: `python3 build.py`.
+Di versi offline: suara baca memakai suara bahasa Inggris dari perangkat, dan mikrofon memakai pengenal suara browser (Chrome/Edge, perlu internet). Fitur AI (koreksi percakapan, cek kalimat, generator kata/kalimat/bacaan) hanya ada di versi link Claude.
